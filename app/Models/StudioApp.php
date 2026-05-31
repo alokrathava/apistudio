@@ -46,6 +46,30 @@ class StudioApp extends Model
         return $this->hasMany(AppModule::class);
     }
 
+    /** @return HasMany<AppSetting, $this> */
+    public function appSettings(): HasMany
+    {
+        return $this->hasMany(AppSetting::class);
+    }
+
+    /** @return HasMany<FeatureFlag, $this> */
+    public function featureFlags(): HasMany
+    {
+        return $this->hasMany(FeatureFlag::class);
+    }
+
+    /** @return HasMany<AppSetting, $this> */
+    public function publicSettings(): HasMany
+    {
+        return $this->hasMany(AppSetting::class)->where('is_public', true);
+    }
+
+    /** @return HasMany<FeatureFlag, $this> */
+    public function publicFeatureFlags(): HasMany
+    {
+        return $this->hasMany(FeatureFlag::class)->where('is_public', true);
+    }
+
     /** @return HasMany<AppKey, $this> */
     public function appKeys(): HasMany
     {

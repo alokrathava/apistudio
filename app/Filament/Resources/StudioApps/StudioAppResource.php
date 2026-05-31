@@ -8,7 +8,9 @@ use App\Filament\Resources\StudioApps\Pages\ListStudioApps;
 use App\Filament\Resources\StudioApps\Pages\ViewStudioApp;
 use App\Filament\Resources\StudioApps\RelationManagers\AppKeysRelationManager;
 use App\Filament\Resources\StudioApps\RelationManagers\AppModulesRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\AppSettingsRelationManager;
 use App\Filament\Resources\StudioApps\RelationManagers\AppUserMembershipsRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\FeatureFlagsRelationManager;
 use App\Filament\Resources\StudioApps\Schemas\StudioAppForm;
 use App\Filament\Resources\StudioApps\Tables\StudioAppsTable;
 use App\Models\StudioApp;
@@ -49,6 +51,8 @@ class StudioAppResource extends Resource
             AppModulesRelationManager::class,
             AppKeysRelationManager::class,
             AppUserMembershipsRelationManager::class,
+            AppSettingsRelationManager::class,
+            FeatureFlagsRelationManager::class,
         ];
     }
 
