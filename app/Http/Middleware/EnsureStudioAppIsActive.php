@@ -16,17 +16,37 @@ class EnsureStudioAppIsActive
         $studioApp = $request->attributes->get('studio_app');
 
         if (! $studioApp) {
-            return response()->json(['message' => 'App not found.'], Response::HTTP_NOT_FOUND);
+            return response()->json([
+                'success' => false,
+                'message' => 'App not found.',
+            ], Response::HTTP_NOT_FOUND);
         }
 
         if (! $studioApp->is_enabled) {
-            return response()->json(['message' => 'This app is currently disabled.'], Response::HTTP_FORBIDDEN);
+            return response()->json([
+                'success' => false,
+                'message' => 'This app is currently disabled.',
+                'code' => 'APP_DISABLED',
+            ], Response::HTTP_FORBIDDEN);
         }
 
-        if ($studioApp->status !== StudioAppStatus::Active) {
-            return response()->json(['message' => 'This app is not available.'], Response::HTTP_FORBIDDEN);
-        }
-
-        return $next($request);
+        return match ($studioApp->status) {
+            StudioAppStatus::Active => $next($request),
+            StudioAppStatus::Maintenance => response()->json([
+                'success' => false,
+                'message' => 'This app is currently under maintenance.',
+                'code' => 'APP_MAINTENANCE',
+            ], Response::HTTP_SERVICE_UNAVAILABLE),
+            StudioAppStatus::Inactive => response()->json([
+                'success' => false,
+                'message' => 'This app is not currently active.',
+                'code' => 'APP_INACTIVE',
+            ], Response::HTTP_FORBIDDEN),
+            StudioAppStatus::Archived => response()->json([
+                'success' => false,
+                'message' => 'This app has been archived.',
+                'code' => 'APP_ARCHIVED',
+            ], Response::HTTP_GONE),
+        };
     }
 }

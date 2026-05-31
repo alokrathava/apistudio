@@ -10,7 +10,14 @@ use App\Filament\Resources\StudioApps\RelationManagers\AppKeysRelationManager;
 use App\Filament\Resources\StudioApps\RelationManagers\AppModulesRelationManager;
 use App\Filament\Resources\StudioApps\RelationManagers\AppSettingsRelationManager;
 use App\Filament\Resources\StudioApps\RelationManagers\AppUserMembershipsRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\DeviceCheckInsRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\DevicesRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\DeviceTypesRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\DynamicEntitiesRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\DynamicRecordsRelationManager;
 use App\Filament\Resources\StudioApps\RelationManagers\FeatureFlagsRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\MediaCollectionsRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\MediaItemsRelationManager;
 use App\Filament\Resources\StudioApps\Schemas\StudioAppForm;
 use App\Filament\Resources\StudioApps\Tables\StudioAppsTable;
 use App\Models\StudioApp;
@@ -53,6 +60,13 @@ class StudioAppResource extends Resource
             AppUserMembershipsRelationManager::class,
             AppSettingsRelationManager::class,
             FeatureFlagsRelationManager::class,
+            MediaCollectionsRelationManager::class,
+            MediaItemsRelationManager::class,
+            DeviceTypesRelationManager::class,
+            DevicesRelationManager::class,
+            DeviceCheckInsRelationManager::class,
+            DynamicEntitiesRelationManager::class,
+            DynamicRecordsRelationManager::class,
         ];
     }
 

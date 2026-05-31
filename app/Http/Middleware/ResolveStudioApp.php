@@ -16,7 +16,10 @@ class ResolveStudioApp
         $studioApp = StudioApp::where('api_namespace', $namespace)->first();
 
         if (! $studioApp) {
-            return response()->json(['message' => 'App not found.'], Response::HTTP_NOT_FOUND);
+            return response()->json([
+                'success' => false,
+                'message' => 'App not found.',
+            ], Response::HTTP_NOT_FOUND);
         }
 
         $request->attributes->set('studio_app', $studioApp);

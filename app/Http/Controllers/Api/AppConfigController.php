@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\StudioAppStatus;
+use App\Http\Concerns\ApiResponds;
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
 use App\Models\FeatureFlag;
@@ -12,6 +13,8 @@ use Illuminate\Http\Request;
 
 class AppConfigController extends Controller
 {
+    use ApiResponds;
+
     public function status(Request $request): JsonResponse
     {
         /** @var StudioApp $studioApp */
@@ -41,7 +44,7 @@ class AppConfigController extends Controller
             ->where('is_encrypted', false)
             ->first();
 
-        return response()->json([
+        return $this->success([
             'name' => $studioApp->name,
             'api_namespace' => $studioApp->api_namespace,
             'status' => $studioApp->status->value,
@@ -72,7 +75,7 @@ class AppConfigController extends Controller
                 'group' => $setting->group,
             ]);
 
-        return response()->json(['settings' => $settings]);
+        return $this->success(['settings' => $settings]);
     }
 
     public function featureFlags(Request $request): JsonResponse
@@ -93,7 +96,7 @@ class AppConfigController extends Controller
                 'ends_at' => $flag->ends_at?->toIso8601String(),
             ]);
 
-        return response()->json(['feature_flags' => $flags]);
+        return $this->success(['feature_flags' => $flags]);
     }
 
     private static function castSettingValue(AppSetting $setting): mixed

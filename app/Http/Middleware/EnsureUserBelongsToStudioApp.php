@@ -17,21 +17,38 @@ class EnsureUserBelongsToStudioApp
         $studioApp = $request->attributes->get('studio_app');
 
         if (! $studioApp) {
-            return response()->json(['message' => 'App not found.'], Response::HTTP_NOT_FOUND);
+            return response()->json([
+                'success' => false,
+                'message' => 'App not found.',
+            ], Response::HTTP_NOT_FOUND);
         }
 
         $user = $request->user();
 
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated.',
+            ], Response::HTTP_UNAUTHORIZED);
         }
 
         $membership = AppUserMembership::where('studio_app_id', $studioApp->id)
             ->where('user_id', $user->id)
             ->first();
 
-        if (! $membership || $membership->status !== AppUserMembershipStatus::Active) {
-            return response()->json(['message' => 'You do not have access to this app.'], Response::HTTP_FORBIDDEN);
+        if (! $membership) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You do not have access to this app.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        if ($membership->status !== AppUserMembershipStatus::Active) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Your membership is not active.',
+                'code' => 'MEMBERSHIP_INACTIVE',
+            ], Response::HTTP_FORBIDDEN);
         }
 
         $request->attributes->set('app_membership', $membership);

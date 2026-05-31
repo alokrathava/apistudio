@@ -20,7 +20,8 @@ test('user can register under active app', function () {
     ]);
 
     $response->assertCreated()
-        ->assertJsonStructure(['user', 'app', 'membership', 'token']);
+        ->assertJsonPath('success', true)
+        ->assertJsonStructure(['data' => ['user', 'app', 'membership', 'token']]);
 });
 
 test('register creates active membership', function () {
@@ -51,7 +52,7 @@ test('register returns sanctum token', function () {
     ]);
 
     $response->assertCreated();
-    expect($response->json('token'))->not->toBeNull()->toBeString();
+    expect($response->json('data.token'))->not->toBeNull()->toBeString();
 });
 
 test('user can login under app where they are an active member', function () {
@@ -65,7 +66,8 @@ test('user can login under app where they are an active member', function () {
     ]);
 
     $response->assertOk()
-        ->assertJsonStructure(['user', 'app', 'membership', 'token']);
+        ->assertJsonPath('success', true)
+        ->assertJsonStructure(['data' => ['user', 'app', 'membership', 'token']]);
 });
 
 test('user cannot login to another app without membership', function () {
@@ -118,7 +120,8 @@ test('disabled app blocks register', function () {
         'password_confirmation' => 'password123',
     ]);
 
-    $response->assertForbidden();
+    $response->assertForbidden()
+        ->assertJsonPath('code', 'APP_DISABLED');
 });
 
 test('inactive app blocks auth', function () {
@@ -129,10 +132,11 @@ test('inactive app blocks auth', function () {
         'password' => 'password123',
     ]);
 
-    $response->assertForbidden();
+    $response->assertForbidden()
+        ->assertJsonPath('code', 'APP_INACTIVE');
 });
 
-test('archived app blocks auth', function () {
+test('archived app returns 410 gone', function () {
     $app = StudioApp::factory()->archived()->create();
 
     $response = $this->postJson("/api/{$app->api_namespace}/auth/register", [
@@ -142,7 +146,8 @@ test('archived app blocks auth', function () {
         'password_confirmation' => 'password123',
     ]);
 
-    $response->assertForbidden();
+    $response->assertStatus(410)
+        ->assertJsonPath('code', 'APP_ARCHIVED');
 });
 
 test('unknown app returns 404', function () {
@@ -151,7 +156,8 @@ test('unknown app returns 404', function () {
         'password' => 'password123',
     ]);
 
-    $response->assertNotFound();
+    $response->assertNotFound()
+        ->assertJsonPath('success', false);
 });
 
 test('me returns user app and membership', function () {
@@ -165,9 +171,10 @@ test('me returns user app and membership', function () {
         ->getJson("/api/{$app->api_namespace}/auth/me");
 
     $response->assertOk()
-        ->assertJsonStructure(['user', 'app', 'membership'])
-        ->assertJsonPath('user.id', $user->id)
-        ->assertJsonPath('app.api_namespace', $app->api_namespace);
+        ->assertJsonPath('success', true)
+        ->assertJsonStructure(['data' => ['user', 'app', 'membership']])
+        ->assertJsonPath('data.user.id', $user->id)
+        ->assertJsonPath('data.app.api_namespace', $app->api_namespace);
 });
 
 test('me blocks access without active membership', function () {
@@ -193,7 +200,20 @@ test('logout revokes current token', function () {
 
     $this->withToken($token)
         ->postJson("/api/{$app->api_namespace}/auth/logout")
-        ->assertOk();
+        ->assertOk()
+        ->assertJsonPath('success', true);
 
     expect($user->tokens()->count())->toBe(0);
+});
+
+test('maintenance app returns 503 with code', function () {
+    $app = StudioApp::factory()->create(['status' => StudioAppStatus::Maintenance]);
+
+    $response = $this->postJson("/api/{$app->api_namespace}/auth/login", [
+        'email' => 'test@example.com',
+        'password' => 'password',
+    ]);
+
+    $response->assertStatus(503)
+        ->assertJsonPath('code', 'APP_MAINTENANCE');
 });

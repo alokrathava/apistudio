@@ -16,10 +16,11 @@ test('GET /api/{app}/status returns app status for active app', function () {
     $response = $this->getJson("/api/{$app->api_namespace}/status");
 
     $response->assertOk()
-        ->assertJsonStructure(['name', 'api_namespace', 'status', 'is_enabled', 'maintenance'])
-        ->assertJsonPath('api_namespace', $app->api_namespace)
-        ->assertJsonPath('status', 'active')
-        ->assertJsonPath('maintenance', false);
+        ->assertJsonPath('success', true)
+        ->assertJsonStructure(['data' => ['name', 'api_namespace', 'status', 'is_enabled', 'maintenance']])
+        ->assertJsonPath('data.api_namespace', $app->api_namespace)
+        ->assertJsonPath('data.status', 'active')
+        ->assertJsonPath('data.maintenance', false);
 });
 
 test('GET /api/{app}/status works for maintenance app', function () {
@@ -28,8 +29,8 @@ test('GET /api/{app}/status works for maintenance app', function () {
     $response = $this->getJson("/api/{$app->api_namespace}/status");
 
     $response->assertOk()
-        ->assertJsonPath('status', 'maintenance')
-        ->assertJsonPath('maintenance', true);
+        ->assertJsonPath('data.status', 'maintenance')
+        ->assertJsonPath('data.maintenance', true);
 });
 
 test('GET /api/{app}/status includes maintenance_message when set as public setting', function () {
@@ -43,7 +44,7 @@ test('GET /api/{app}/status includes maintenance_message when set as public sett
     $response = $this->getJson("/api/{$app->api_namespace}/status");
 
     $response->assertOk()
-        ->assertJsonPath('maintenance_message', 'We are down for maintenance.');
+        ->assertJsonPath('data.maintenance_message', 'We are down for maintenance.');
 });
 
 test('GET /api/{app}/status includes version info from public settings', function () {
@@ -62,8 +63,8 @@ test('GET /api/{app}/status includes version info from public settings', functio
     $response = $this->getJson("/api/{$app->api_namespace}/status");
 
     $response->assertOk()
-        ->assertJsonPath('minimum_app_version', '2.0.0')
-        ->assertJsonPath('latest_app_version', '3.1.0');
+        ->assertJsonPath('data.minimum_app_version', '2.0.0')
+        ->assertJsonPath('data.latest_app_version', '3.1.0');
 });
 
 test('GET /api/{app}/status returns 404 for unknown app', function () {
@@ -88,8 +89,8 @@ test('GET /api/{app}/settings returns only public non-encrypted settings', funct
     $response = $this->getJson("/api/{$app->api_namespace}/settings");
 
     $response->assertOk()
-        ->assertJsonCount(1, 'settings')
-        ->assertJsonPath('settings.0.key', 'support_email');
+        ->assertJsonCount(1, 'data.settings')
+        ->assertJsonPath('data.settings.0.key', 'support_email');
 });
 
 test('private settings are not returned by settings endpoint', function () {
@@ -98,7 +99,7 @@ test('private settings are not returned by settings endpoint', function () {
 
     $response = $this->getJson("/api/{$app->api_namespace}/settings");
 
-    $response->assertOk()->assertJsonCount(0, 'settings');
+    $response->assertOk()->assertJsonCount(0, 'data.settings');
 });
 
 test('encrypted settings are not returned by settings endpoint', function () {
@@ -111,7 +112,7 @@ test('encrypted settings are not returned by settings endpoint', function () {
 
     $response = $this->getJson("/api/{$app->api_namespace}/settings");
 
-    $response->assertOk()->assertJsonCount(0, 'settings');
+    $response->assertOk()->assertJsonCount(0, 'data.settings');
 });
 
 test('GET /api/{app}/settings returns correct fields', function () {
@@ -127,28 +128,34 @@ test('GET /api/{app}/settings returns correct fields', function () {
     $response = $this->getJson("/api/{$app->api_namespace}/settings");
 
     $response->assertOk()
-        ->assertJsonStructure(['settings' => [['key', 'label', 'value', 'type', 'group']]])
-        ->assertJsonPath('settings.0.key', 'terms_url')
-        ->assertJsonPath('settings.0.label', 'Terms URL')
-        ->assertJsonPath('settings.0.group', 'legal');
+        ->assertJsonStructure(['data' => ['settings' => [['key', 'label', 'value', 'type', 'group']]]])
+        ->assertJsonPath('data.settings.0.key', 'terms_url')
+        ->assertJsonPath('data.settings.0.label', 'Terms URL')
+        ->assertJsonPath('data.settings.0.group', 'legal');
 });
 
 test('settings endpoint blocks disabled app', function () {
     $app = StudioApp::factory()->disabled()->create();
 
-    $this->getJson("/api/{$app->api_namespace}/settings")->assertForbidden();
+    $this->getJson("/api/{$app->api_namespace}/settings")
+        ->assertForbidden()
+        ->assertJsonPath('code', 'APP_DISABLED');
 });
 
 test('settings endpoint blocks archived app', function () {
     $app = StudioApp::factory()->archived()->create();
 
-    $this->getJson("/api/{$app->api_namespace}/settings")->assertForbidden();
+    $this->getJson("/api/{$app->api_namespace}/settings")
+        ->assertStatus(410)
+        ->assertJsonPath('code', 'APP_ARCHIVED');
 });
 
 test('settings endpoint blocks inactive app', function () {
     $app = StudioApp::factory()->inactive()->create();
 
-    $this->getJson("/api/{$app->api_namespace}/settings")->assertForbidden();
+    $this->getJson("/api/{$app->api_namespace}/settings")
+        ->assertForbidden()
+        ->assertJsonPath('code', 'APP_INACTIVE');
 });
 
 test('app A cannot read app B settings via app A namespace', function () {
@@ -163,7 +170,7 @@ test('app A cannot read app B settings via app A namespace', function () {
 
     $response = $this->getJson("/api/{$appA->api_namespace}/settings");
 
-    $response->assertOk()->assertJsonCount(0, 'settings');
+    $response->assertOk()->assertJsonCount(0, 'data.settings');
 });
 
 // ─── Feature Flags Endpoint ───────────────────────────────────────────────────
@@ -176,8 +183,8 @@ test('GET /api/{app}/feature-flags returns only public flags', function () {
     $response = $this->getJson("/api/{$app->api_namespace}/feature-flags");
 
     $response->assertOk()
-        ->assertJsonCount(1, 'feature_flags')
-        ->assertJsonPath('feature_flags.0.key', 'dark_mode');
+        ->assertJsonCount(1, 'data.feature_flags')
+        ->assertJsonPath('data.feature_flags.0.key', 'dark_mode');
 });
 
 test('disabled private flags are not exposed', function () {
@@ -186,7 +193,7 @@ test('disabled private flags are not exposed', function () {
 
     $response = $this->getJson("/api/{$app->api_namespace}/feature-flags");
 
-    $response->assertOk()->assertJsonCount(0, 'feature_flags');
+    $response->assertOk()->assertJsonCount(0, 'data.feature_flags');
 });
 
 test('feature flags endpoint returns correct fields', function () {
@@ -200,10 +207,10 @@ test('feature flags endpoint returns correct fields', function () {
     $response = $this->getJson("/api/{$app->api_namespace}/feature-flags");
 
     $response->assertOk()
-        ->assertJsonStructure(['feature_flags' => [['key', 'name', 'is_enabled', 'is_active', 'rollout_percentage']]])
-        ->assertJsonPath('feature_flags.0.key', 'dark_mode')
-        ->assertJsonPath('feature_flags.0.name', 'Dark Mode')
-        ->assertJsonPath('feature_flags.0.rollout_percentage', 50);
+        ->assertJsonStructure(['data' => ['feature_flags' => [['key', 'name', 'is_enabled', 'is_active', 'rollout_percentage']]]])
+        ->assertJsonPath('data.feature_flags.0.key', 'dark_mode')
+        ->assertJsonPath('data.feature_flags.0.name', 'Dark Mode')
+        ->assertJsonPath('data.feature_flags.0.rollout_percentage', 50);
 });
 
 test('active flag calculation: enabled with no schedule is active', function () {
@@ -212,7 +219,7 @@ test('active flag calculation: enabled with no schedule is active', function () 
 
     $response = $this->getJson("/api/{$app->api_namespace}/feature-flags");
 
-    $response->assertOk()->assertJsonPath('feature_flags.0.is_active', true);
+    $response->assertOk()->assertJsonPath('data.feature_flags.0.is_active', true);
 });
 
 test('active flag calculation: enabled but future starts_at is not active', function () {
@@ -221,7 +228,7 @@ test('active flag calculation: enabled but future starts_at is not active', func
 
     $response = $this->getJson("/api/{$app->api_namespace}/feature-flags");
 
-    $response->assertOk()->assertJsonPath('feature_flags.0.is_active', false);
+    $response->assertOk()->assertJsonPath('data.feature_flags.0.is_active', false);
 });
 
 test('active flag calculation: enabled but past ends_at is not active', function () {
@@ -230,7 +237,7 @@ test('active flag calculation: enabled but past ends_at is not active', function
 
     $response = $this->getJson("/api/{$app->api_namespace}/feature-flags");
 
-    $response->assertOk()->assertJsonPath('feature_flags.0.is_active', false);
+    $response->assertOk()->assertJsonPath('data.feature_flags.0.is_active', false);
 });
 
 test('feature flags endpoint blocks disabled app', function () {
@@ -247,7 +254,7 @@ test('app A cannot read app B feature flags via app A namespace', function () {
 
     $response = $this->getJson("/api/{$appA->api_namespace}/feature-flags");
 
-    $response->assertOk()->assertJsonCount(0, 'feature_flags');
+    $response->assertOk()->assertJsonCount(0, 'data.feature_flags');
 });
 
 test('unknown app returns 404 on feature-flags endpoint', function () {

@@ -82,6 +82,54 @@ class StudioApp extends Model
         return $this->hasMany(AppUserMembership::class);
     }
 
+    /** @return HasMany<ApiRequestLog, $this> */
+    public function apiRequestLogs(): HasMany
+    {
+        return $this->hasMany(ApiRequestLog::class);
+    }
+
+    /** @return HasMany<MediaCollection, $this> */
+    public function mediaCollections(): HasMany
+    {
+        return $this->hasMany(MediaCollection::class);
+    }
+
+    /** @return HasMany<MediaItem, $this> */
+    public function mediaItems(): HasMany
+    {
+        return $this->hasMany(MediaItem::class);
+    }
+
+    /** @return HasMany<DeviceType, $this> */
+    public function deviceTypes(): HasMany
+    {
+        return $this->hasMany(DeviceType::class);
+    }
+
+    /** @return HasMany<Device, $this> */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
+
+    /** @return HasMany<DeviceCheckIn, $this> */
+    public function deviceCheckIns(): HasMany
+    {
+        return $this->hasMany(DeviceCheckIn::class);
+    }
+
+    /** @return HasMany<DynamicEntity, $this> */
+    public function dynamicEntities(): HasMany
+    {
+        return $this->hasMany(DynamicEntity::class);
+    }
+
+    /** @return HasMany<DynamicRecord, $this> */
+    public function dynamicRecords(): HasMany
+    {
+        return $this->hasMany(DynamicRecord::class);
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {

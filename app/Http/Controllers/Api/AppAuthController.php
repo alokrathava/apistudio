@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\AppUserMembershipStatus;
+use App\Http\Concerns\ApiResponds;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\AppUserMembershipResource;
 use App\Http\Resources\Api\StudioAppResource;
@@ -18,6 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AppAuthController extends Controller
 {
+    use ApiResponds;
+
     public function register(Request $request): JsonResponse
     {
         /** @var StudioApp $studioApp */
@@ -45,12 +48,12 @@ class AppAuthController extends Controller
 
         $token = $user->createToken($studioApp->api_namespace)->plainTextToken;
 
-        return response()->json([
+        return $this->success([
             'user' => new UserResource($user),
             'app' => new StudioAppResource($studioApp),
             'membership' => new AppUserMembershipResource($membership),
             'token' => $token,
-        ], Response::HTTP_CREATED);
+        ], 'Registration successful.', Response::HTTP_CREATED);
     }
 
     public function login(Request $request): JsonResponse
@@ -76,16 +79,16 @@ class AppAuthController extends Controller
             ->first();
 
         if (! $membership) {
-            return response()->json(['message' => 'You do not have access to this app.'], Response::HTTP_FORBIDDEN);
+            return $this->forbidden('You do not have access to this app.');
         }
 
         if ($membership->status !== AppUserMembershipStatus::Active) {
-            return response()->json(['message' => 'Your membership is not active.'], Response::HTTP_FORBIDDEN);
+            return $this->forbidden('Your membership is not active.');
         }
 
         $token = $user->createToken($studioApp->api_namespace)->plainTextToken;
 
-        return response()->json([
+        return $this->success([
             'user' => new UserResource($user),
             'app' => new StudioAppResource($studioApp),
             'membership' => new AppUserMembershipResource($membership),
@@ -97,7 +100,7 @@ class AppAuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Logged out successfully.']);
+        return $this->success(message: 'Logged out successfully.');
     }
 
     public function me(Request $request): JsonResponse
@@ -109,7 +112,7 @@ class AppAuthController extends Controller
         /** @var AppUserMembership $membership */
         $membership = $request->attributes->get('app_membership');
 
-        return response()->json([
+        return $this->success([
             'user' => new UserResource($user),
             'app' => new StudioAppResource($studioApp),
             'membership' => new AppUserMembershipResource($membership),
