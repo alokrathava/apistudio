@@ -1105,6 +1105,198 @@
     @endif
 
     {{-- ═══════════════════════════════════════════════════════════════════════
+         API HEALTH ALERTS
+    ═══════════════════════════════════════════════════════════════════════ --}}
+    @php
+        $openAlerts = $this->getOpenAlerts();
+        $openCount = $this->getOpenAlertsCount();
+        $criticalCount = $this->getOpenCriticalAlertsCount();
+        $warningCount = $this->getOpenWarningAlertsCount();
+        $latestAlert = $this->getLatestOpenAlert();
+        $thresholds = $this->getThresholdSummary();
+        $alertsEnabled = $this->getAlertsEnabled();
+    @endphp
+    <x-filament::section
+        heading="API Health Alerts"
+        description="Open alerts for this API App based on health threshold evaluation."
+        collapsible
+        :collapsed="$openCount === 0"
+    >
+        {{-- Alert status banner --}}
+        @if(! $alertsEnabled)
+            <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+                <div class="flex items-center gap-2">
+                    <x-heroicon-o-bell-slash class="h-4 w-4" />
+                    <span>Health alerts are <strong>disabled</strong> for this app. Set the <code>health_alerts_enabled</code> app setting to <code>true</code> to enable them.</span>
+                </div>
+            </div>
+        @elseif($openCount === 0)
+            <div class="mb-4 rounded-lg border border-success-200 bg-success-50 p-3 text-sm text-success-700 dark:border-success-800 dark:bg-success-950 dark:text-success-300">
+                <div class="flex items-center gap-2">
+                    <x-heroicon-o-check-circle class="h-4 w-4" />
+                    <span>No open health alerts for this API App.</span>
+                </div>
+            </div>
+        @else
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+                @if($criticalCount > 0)
+                    <div class="flex items-center gap-1.5 rounded-lg border border-danger-300 bg-danger-50 px-3 py-1.5 dark:border-danger-700 dark:bg-danger-950">
+                        <x-heroicon-o-exclamation-circle class="h-4 w-4 text-danger-600 dark:text-danger-400" />
+                        <span class="text-sm font-semibold text-danger-700 dark:text-danger-300">{{ $criticalCount }} Critical</span>
+                    </div>
+                @endif
+                @if($warningCount > 0)
+                    <div class="flex items-center gap-1.5 rounded-lg border border-warning-300 bg-warning-50 px-3 py-1.5 dark:border-warning-700 dark:bg-warning-950">
+                        <x-heroicon-o-exclamation-triangle class="h-4 w-4 text-warning-600 dark:text-warning-400" />
+                        <span class="text-sm font-semibold text-warning-700 dark:text-warning-300">{{ $warningCount }} Warning</span>
+                    </div>
+                @endif
+                <x-filament::link
+                    :href="$this->getHealthAlertsResourceUrl()"
+                    color="gray"
+                    size="sm"
+                    icon="heroicon-o-arrow-top-right-on-square"
+                    class="ml-auto"
+                >
+                    View All Health Alerts
+                </x-filament::link>
+            </div>
+        @endif
+
+        {{-- Latest open alert --}}
+        @if($latestAlert !== null)
+            <div class="mb-4 rounded-lg border {{ $latestAlert->isCritical() ? 'border-danger-300 bg-danger-50 dark:border-danger-700 dark:bg-danger-950' : 'border-warning-300 bg-warning-50 dark:border-warning-700 dark:bg-warning-950' }} p-4">
+                <div class="mb-2 flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide {{ $latestAlert->isCritical() ? 'text-danger-600 dark:text-danger-400' : 'text-warning-600 dark:text-warning-400' }}">
+                            Latest Open Alert — {{ ucfirst($latestAlert->level) }}
+                        </p>
+                        <p class="mt-1 font-semibold {{ $latestAlert->isCritical() ? 'text-danger-800 dark:text-danger-200' : 'text-warning-800 dark:text-warning-200' }}">
+                            {{ $latestAlert->title }}
+                        </p>
+                        @if($latestAlert->message)
+                            <p class="mt-1 text-sm {{ $latestAlert->isCritical() ? 'text-danger-700 dark:text-danger-300' : 'text-warning-700 dark:text-warning-300' }}">
+                                {{ $latestAlert->message }}
+                            </p>
+                        @endif
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Triggered {{ $latestAlert->triggered_at->diffForHumans() }}
+                            · {{ ucwords(str_replace('_', ' ', $latestAlert->type)) }}
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    @if($latestAlert->isOpen())
+                        <button
+                            wire:click="acknowledgeAlert({{ $latestAlert->id }})"
+                            wire:confirm="Acknowledge this alert?"
+                            class="rounded-md border border-warning-400 bg-warning-100 px-3 py-1 text-xs font-semibold text-warning-800 hover:bg-warning-200 dark:border-warning-600 dark:bg-warning-900 dark:text-warning-200 dark:hover:bg-warning-800"
+                        >
+                            Acknowledge
+                        </button>
+                    @endif
+                    @if(! $latestAlert->isResolved())
+                        <button
+                            wire:click="resolveAlert({{ $latestAlert->id }})"
+                            wire:confirm="Mark this alert as resolved?"
+                            class="rounded-md border border-success-400 bg-success-100 px-3 py-1 text-xs font-semibold text-success-800 hover:bg-success-200 dark:border-success-600 dark:bg-success-900 dark:text-success-200 dark:hover:bg-success-800"
+                        >
+                            Resolve
+                        </button>
+                    @endif
+                    <x-filament::link
+                        :href="route('filament.admin.resources.app-health-alerts.view', $latestAlert)"
+                        color="gray"
+                        size="sm"
+                    >
+                        View Details
+                    </x-filament::link>
+                </div>
+            </div>
+        @endif
+
+        {{-- All open alerts list --}}
+        @if($openAlerts->count() > 1)
+            <div class="mb-4">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">All Open Alerts ({{ $openAlerts->count() }})</p>
+                <div class="flex flex-col divide-y divide-gray-100 dark:divide-gray-800">
+                    @foreach($openAlerts as $alert)
+                        <div class="flex items-center gap-3 py-2 text-sm">
+                            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold {{ $alert->isCritical() ? 'bg-danger-100 text-danger-700 dark:bg-danger-900 dark:text-danger-300' : 'bg-warning-100 text-warning-700 dark:bg-warning-900 dark:text-warning-300' }}">
+                                {{ ucfirst($alert->level) }}
+                            </span>
+                            <span class="flex-1 truncate font-medium text-gray-700 dark:text-gray-300">{{ $alert->title }}</span>
+                            <span class="text-xs text-gray-400">{{ $alert->triggered_at->diffForHumans() }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- Threshold summary --}}
+        <div class="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Health Thresholds</p>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">Error Rate Warning</span>
+                    <span class="font-mono font-semibold text-gray-700 dark:text-gray-300">{{ $thresholds['warning_error_rate_percent'] }}%</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">Error Rate Critical</span>
+                    <span class="font-mono font-semibold text-danger-700 dark:text-danger-300">{{ $thresholds['critical_error_rate_percent'] }}%</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">5xx Rate Warning</span>
+                    <span class="font-mono font-semibold text-gray-700 dark:text-gray-300">{{ $thresholds['warning_5xx_rate_percent'] }}%</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">5xx Rate Critical</span>
+                    <span class="font-mono font-semibold text-danger-700 dark:text-danger-300">{{ $thresholds['critical_5xx_rate_percent'] }}%</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">Avg Duration Warning</span>
+                    <span class="font-mono font-semibold text-gray-700 dark:text-gray-300">{{ $thresholds['warning_avg_duration_ms'] }}ms</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">Avg Duration Critical</span>
+                    <span class="font-mono font-semibold text-danger-700 dark:text-danger-300">{{ $thresholds['critical_avg_duration_ms'] }}ms</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">Min Requests</span>
+                    <span class="font-mono font-semibold text-gray-700 dark:text-gray-300">{{ $thresholds['minimum_requests_for_alert'] }}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">Alert Window</span>
+                    <span class="font-mono font-semibold text-gray-700 dark:text-gray-300">{{ $thresholds['alert_window_minutes'] }}min</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-gray-500 dark:text-gray-400">Alerts Enabled</span>
+                    <span class="font-mono font-semibold {{ $alertsEnabled ? 'text-success-600 dark:text-success-400' : 'text-danger-600 dark:text-danger-400' }}">{{ $alertsEnabled ? 'Yes' : 'No' }}</span>
+                </div>
+            </div>
+            <p class="mt-3 text-xs text-gray-400 dark:text-gray-500">
+                To override thresholds, add App Settings with keys like <code>health_warning_error_rate_percent</code>, <code>health_critical_avg_duration_ms</code>, etc.
+                Run <code>php artisan api-health:evaluate</code> manually or let the scheduler run every 15 minutes.
+            </p>
+        </div>
+
+        {{-- Visitor Management alert guidance --}}
+        @if($this->showVisitorManagementGuide())
+            <div class="mt-4 rounded-lg border border-info-200 bg-info-50 p-4 dark:border-info-800 dark:bg-info-950">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-info-600 dark:text-info-400">Visitor Management Alert Guidance</p>
+                <ul class="flex flex-col gap-1">
+                    @foreach($this->getVisitorManagementAlertGuidance() as $tip)
+                        <li class="flex gap-2 text-sm text-info-700 dark:text-info-300">
+                            <x-heroicon-o-light-bulb class="mt-0.5 h-4 w-4 flex-shrink-0" />
+                            {{ $tip }}
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </x-filament::section>
+
+    {{-- ═══════════════════════════════════════════════════════════════════════
          RECENT ACTIVITY
     ═══════════════════════════════════════════════════════════════════════ --}}
     <x-filament::section

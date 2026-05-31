@@ -33,6 +33,7 @@ class AdminPermissionSeeder extends Seeder
         'client_subscription',
         'client_domain',
         'client_smtp_config',
+        'app_health_alert',
     ];
 
     /** @var list<string> */
@@ -46,11 +47,20 @@ class AdminPermissionSeeder extends Seeder
         'force_delete',
     ];
 
-    /** View-only resources — create/update/delete/restore/force_delete not granted */
+    /**
+     * View-only resources — create/update/delete/restore/force_delete not granted.
+     * Note: app_health_alert allows update (acknowledge/resolve) but not create.
+     */
     /** @var list<string> */
     private array $readOnlyResources = [
         'api_request_log',
         'device_check_in',
+    ];
+
+    /** Resources where create is disallowed but update is permitted. */
+    /** @var list<string> */
+    private array $noCreateResources = [
+        'app_health_alert',
     ];
 
     public function run(): void
@@ -108,12 +118,15 @@ class AdminPermissionSeeder extends Seeder
 
         foreach ($this->resources as $resource) {
             $isReadOnly = in_array($resource, $this->readOnlyResources, true);
+            $noCreate = in_array($resource, $this->noCreateResources, true);
 
             $permissions[] = "view_any:{$resource}";
             $permissions[] = "view:{$resource}";
 
             if (! $isReadOnly) {
-                $permissions[] = "create:{$resource}";
+                if (! $noCreate) {
+                    $permissions[] = "create:{$resource}";
+                }
                 $permissions[] = "update:{$resource}";
                 $permissions[] = "delete:{$resource}";
                 $permissions[] = "restore:{$resource}";
@@ -147,15 +160,23 @@ class AdminPermissionSeeder extends Seeder
 
         foreach ($this->resources as $resource) {
             $isReadOnly = in_array($resource, $this->readOnlyResources, true);
+            $noCreate = in_array($resource, $this->noCreateResources, true);
             $isPlatformConfig = in_array($resource, $platformConfigResources, true);
 
             $permissions[] = "view_any:{$resource}";
             $permissions[] = "view:{$resource}";
 
             if (! $isReadOnly && ! $isPlatformConfig) {
-                $permissions[] = "create:{$resource}";
+                if (! $noCreate) {
+                    $permissions[] = "create:{$resource}";
+                }
                 $permissions[] = "update:{$resource}";
                 $permissions[] = "delete:{$resource}";
+            }
+
+            // app_health_alert allows update (acknowledge/resolve) even for operator
+            if ($noCreate && ! $isPlatformConfig) {
+                $permissions[] = "update:{$resource}";
             }
         }
 

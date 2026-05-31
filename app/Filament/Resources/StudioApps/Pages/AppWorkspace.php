@@ -2,11 +2,15 @@
 
 namespace App\Filament\Resources\StudioApps\Pages;
 
+use App\Filament\Resources\AppHealthAlerts\AppHealthAlertResource;
 use App\Filament\Resources\StudioApps\StudioAppResource;
 use App\Models\ApiRequestLog;
+use App\Models\AppHealthAlert;
 use App\Models\DeviceCheckIn;
 use App\Models\DynamicEntity;
 use App\Models\StudioApp;
+use App\Models\User;
+use App\Services\Health\AppHealthThresholds;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
@@ -2087,6 +2091,101 @@ class AppWorkspace extends Page
             '401/403 errors may mean the receptionist app token or App Access is misconfigured.',
             '422 errors may mean visitor payload validation failed — check required fields.',
             'Slow media endpoints may indicate large consent or photo uploads.',
+            'Device check-in failures may mean the kiosk token or device status is invalid.',
+        ];
+    }
+
+    // ─── Health Alerts panel ──────────────────────────────────────────────────
+
+    /** @return Collection<int, AppHealthAlert> */
+    public function getOpenAlerts(): Collection
+    {
+        return $this->getApp()->appHealthAlerts()
+            ->where('status', 'open')
+            ->orderByDesc('triggered_at')
+            ->limit(10)
+            ->get();
+    }
+
+    public function getOpenAlertsCount(): int
+    {
+        return $this->getApp()->appHealthAlerts()
+            ->where('status', 'open')
+            ->count();
+    }
+
+    public function getOpenCriticalAlertsCount(): int
+    {
+        return $this->getApp()->appHealthAlerts()
+            ->where('status', 'open')
+            ->where('level', 'critical')
+            ->count();
+    }
+
+    public function getOpenWarningAlertsCount(): int
+    {
+        return $this->getApp()->appHealthAlerts()
+            ->where('status', 'open')
+            ->where('level', 'warning')
+            ->count();
+    }
+
+    public function getLatestOpenAlert(): ?AppHealthAlert
+    {
+        return $this->getApp()->appHealthAlerts()
+            ->where('status', 'open')
+            ->orderByDesc('triggered_at')
+            ->first();
+    }
+
+    public function acknowledgeAlert(int $alertId): void
+    {
+        $alert = AppHealthAlert::where('studio_app_id', $this->getApp()->id)->findOrFail($alertId);
+        /** @var User $user */
+        $user = auth()->user();
+        $alert->acknowledge($user);
+    }
+
+    public function resolveAlert(int $alertId): void
+    {
+        $alert = AppHealthAlert::where('studio_app_id', $this->getApp()->id)->findOrFail($alertId);
+        /** @var User $user */
+        $user = auth()->user();
+        $alert->resolve($user);
+    }
+
+    public function getHealthAlertsResourceUrl(): string
+    {
+        return AppHealthAlertResource::getUrl('index');
+    }
+
+    // ─── Threshold summary ────────────────────────────────────────────────────
+
+    /** @return array<string, mixed> */
+    public function getThresholdSummary(): array
+    {
+        $thresholds = AppHealthThresholds::for($this->getApp());
+
+        return $thresholds->toArray();
+    }
+
+    public function getAlertsEnabled(): bool
+    {
+        return AppHealthThresholds::for($this->getApp())->alertsEnabled();
+    }
+
+    // ─── Visitor Management alert guidance ───────────────────────────────────
+
+    /**
+     * @return array<int, string>
+     */
+    public function getVisitorManagementAlertGuidance(): array
+    {
+        return [
+            'High 422 errors on visitors/visits endpoints may mean required fields or enum options are wrong.',
+            '401/403 spikes may mean the receptionist token or App Access is misconfigured.',
+            '5xx errors on media endpoints may mean upload or storage issues.',
+            'Slow media endpoints may mean large consent PDFs or badge photos.',
             'Device check-in failures may mean the kiosk token or device status is invalid.',
         ];
     }

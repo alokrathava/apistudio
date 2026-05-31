@@ -137,6 +137,12 @@ class StudioApp extends Model
         return $this->hasMany(DynamicRecord::class);
     }
 
+    /** @return HasMany<AppHealthAlert, $this> */
+    public function appHealthAlerts(): HasMany
+    {
+        return $this->hasMany(AppHealthAlert::class);
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
