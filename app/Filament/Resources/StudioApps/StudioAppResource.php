@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Filament\Resources\StudioApps;
+
+use App\Filament\Resources\StudioApps\Pages\CreateStudioApp;
+use App\Filament\Resources\StudioApps\Pages\EditStudioApp;
+use App\Filament\Resources\StudioApps\Pages\ListStudioApps;
+use App\Filament\Resources\StudioApps\Pages\ViewStudioApp;
+use App\Filament\Resources\StudioApps\RelationManagers\AppKeysRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\AppModulesRelationManager;
+use App\Filament\Resources\StudioApps\RelationManagers\AppUserMembershipsRelationManager;
+use App\Filament\Resources\StudioApps\Schemas\StudioAppForm;
+use App\Filament\Resources\StudioApps\Tables\StudioAppsTable;
+use App\Models\StudioApp;
+use BackedEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
+
+class StudioAppResource extends Resource
+{
+    protected static ?string $model = StudioApp::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
+
+    protected static ?string $navigationLabel = 'Studio Apps';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Platform';
+
+    protected static ?int $navigationSort = 1;
+
+    public static function form(Schema $schema): Schema
+    {
+        return StudioAppForm::configure($schema);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return StudioAppsTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            AppModulesRelationManager::class,
+            AppKeysRelationManager::class,
+            AppUserMembershipsRelationManager::class,
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListStudioApps::route('/'),
+            'create' => CreateStudioApp::route('/create'),
+            'view' => ViewStudioApp::route('/{record}'),
+            'edit' => EditStudioApp::route('/{record}/edit'),
+        ];
+    }
+
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return parent::getRecordRouteBindingEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
+    }
+}
