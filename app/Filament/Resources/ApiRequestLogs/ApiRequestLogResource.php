@@ -22,7 +22,11 @@ class ApiRequestLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static ?string $navigationLabel = 'API Request Logs';
+    protected static ?string $navigationLabel = 'API Logs';
+
+    protected static ?string $modelLabel = 'API Log';
+
+    protected static ?string $pluralModelLabel = 'API Logs';
 
     protected static string|UnitEnum|null $navigationGroup = 'Observability';
 

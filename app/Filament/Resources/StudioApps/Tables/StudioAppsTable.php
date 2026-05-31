@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\StudioApps\Tables;
 
 use App\Enums\StudioAppStatus;
+use App\Filament\Resources\StudioApps\StudioAppResource;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
@@ -84,6 +87,11 @@ class StudioAppsTable
                     ->preload(),
             ])
             ->recordActions([
+                Action::make('workspace')
+                    ->label('Workspace')
+                    ->icon('heroicon-o-squares-2x2')
+                    ->color('primary')
+                    ->url(fn ($record) => StudioAppResource::getUrl('workspace', ['record' => $record])),
                 ViewAction::make(),
                 EditAction::make(),
             ])
@@ -94,6 +102,11 @@ class StudioAppsTable
                     RestoreBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('created_at', 'desc');
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('Create your first API App')
+            ->emptyStateDescription('An API App is the root container for all API routes, users, settings, media, devices, and dynamic data models. Start here to build your API.')
+            ->emptyStateActions([
+                CreateAction::make(),
+            ]);
     }
 }

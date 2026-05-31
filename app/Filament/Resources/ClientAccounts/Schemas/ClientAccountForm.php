@@ -24,6 +24,7 @@ class ClientAccountForm
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
+                            ->helperText('Organization or client name, e.g. Acme Corp.')
                             ->afterStateUpdated(function (string $operation, ?string $state, callable $set): void {
                                 if ($operation === 'create' && $state) {
                                     $set('slug', Str::slug($state));
@@ -34,7 +35,8 @@ class ClientAccountForm
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->alphaDash(),
+                            ->alphaDash()
+                            ->helperText('Internal identifier, auto-generated from name.'),
 
                         TextInput::make('legal_name')
                             ->maxLength(255)

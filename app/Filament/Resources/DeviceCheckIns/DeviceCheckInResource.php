@@ -24,6 +24,10 @@ class DeviceCheckInResource extends Resource
 
     protected static ?string $navigationLabel = 'Device Check-ins';
 
+    protected static ?string $modelLabel = 'Device Check-in';
+
+    protected static ?string $pluralModelLabel = 'Device Check-ins';
+
     protected static string|UnitEnum|null $navigationGroup = 'Devices';
 
     protected static ?int $navigationSort = 3;

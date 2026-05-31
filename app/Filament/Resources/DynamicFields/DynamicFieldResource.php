@@ -24,6 +24,10 @@ class DynamicFieldResource extends Resource
 
     protected static ?string $navigationLabel = 'Fields';
 
+    protected static ?string $modelLabel = 'Field';
+
+    protected static ?string $pluralModelLabel = 'Fields';
+
     protected static string|UnitEnum|null $navigationGroup = 'Dynamic API';
 
     protected static ?int $navigationSort = 2;

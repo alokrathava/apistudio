@@ -21,7 +21,11 @@ class ClientSubscriptionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
 
-    protected static ?string $navigationLabel = 'Client Subscriptions';
+    protected static ?string $navigationLabel = 'Subscriptions';
+
+    protected static ?string $modelLabel = 'Subscription';
+
+    protected static ?string $pluralModelLabel = 'Subscriptions';
 
     protected static string|UnitEnum|null $navigationGroup = 'SaaS / Clients';
 

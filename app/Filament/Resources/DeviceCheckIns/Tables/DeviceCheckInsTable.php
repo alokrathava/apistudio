@@ -103,6 +103,8 @@ class DeviceCheckInsTable
             ->recordActions([
                 ViewAction::make(),
             ])
-            ->defaultSort('checked_in_at', 'desc');
+            ->defaultSort('checked_in_at', 'desc')
+            ->emptyStateHeading('No device check-ins yet')
+            ->emptyStateDescription('Device check-ins are read-only health and status reports sent by registered devices.');
     }
 }

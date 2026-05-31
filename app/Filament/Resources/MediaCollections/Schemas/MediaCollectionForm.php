@@ -20,7 +20,7 @@ class MediaCollectionForm
                 ->columns(2)
                 ->schema([
                     Select::make('studio_app_id')
-                        ->label('Studio App')
+                        ->label('API App')
                         ->relationship('studioApp', 'name')
                         ->searchable()
                         ->preload()
@@ -30,31 +30,38 @@ class MediaCollectionForm
                         ->required()
                         ->maxLength(255)
                         ->live(onBlur: true)
+                        ->helperText('Collection name, e.g. Avatars, Consent PDFs, Badge Photos.')
                         ->afterStateUpdated(fn ($state, callable $set) => $set('slug', Str::slug($state))),
 
                     TextInput::make('slug')
                         ->required()
                         ->maxLength(255)
                         ->alphaDash()
-                        ->helperText('Unique slug within this app'),
+                        ->helperText('Unique slug within this app, auto-generated from name.'),
 
                     Select::make('visibility')
                         ->options(collect(MediaVisibility::cases())->mapWithKeys(fn ($case) => [$case->value => $case->getLabel()]))
                         ->default(MediaVisibility::Private->value)
-                        ->required(),
+                        ->required()
+                        ->helperText('Public: accessible without auth. Private: requires active membership. Internal: server-only.'),
 
                     Textarea::make('description')
                         ->nullable()
                         ->columnSpanFull(),
 
-                    Textarea::make('metadata')
-                        ->nullable()
-                        ->columnSpanFull()
-                        ->helperText('Optional JSON metadata'),
-
                     Toggle::make('is_enabled')
                         ->label('Enabled')
                         ->default(true),
+                ]),
+
+            Section::make('Advanced')
+                ->collapsible()
+                ->collapsed()
+                ->schema([
+                    Textarea::make('metadata')
+                        ->nullable()
+                        ->columnSpanFull()
+                        ->helperText('Optional JSON metadata for this collection.'),
                 ]),
         ]);
     }

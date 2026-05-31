@@ -21,7 +21,11 @@ class MediaCollectionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolderOpen;
 
-    protected static ?string $navigationLabel = 'Collections';
+    protected static ?string $navigationLabel = 'Media Collections';
+
+    protected static ?string $modelLabel = 'Media Collection';
+
+    protected static ?string $pluralModelLabel = 'Media Collections';
 
     protected static string|UnitEnum|null $navigationGroup = 'Media';
 

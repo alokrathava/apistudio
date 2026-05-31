@@ -111,7 +111,9 @@ class ApiRequestLogsTable
             ->recordActions([
                 ViewAction::make(),
             ])
-            ->defaultSort('created_at', 'desc');
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('No API requests logged yet')
+            ->emptyStateDescription('API requests will appear here after your app endpoints are called. Make sure the Observability feature is enabled for your app.');
     }
 
     private static function statusColor(?int $status): string

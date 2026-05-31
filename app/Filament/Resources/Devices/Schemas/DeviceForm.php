@@ -20,7 +20,7 @@ class DeviceForm
                 ->columns(2)
                 ->schema([
                     Select::make('studio_app_id')
-                        ->label('Studio App')
+                        ->label('API App')
                         ->relationship('studioApp', 'name')
                         ->searchable()
                         ->preload()

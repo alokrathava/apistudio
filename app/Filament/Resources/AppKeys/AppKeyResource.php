@@ -24,9 +24,13 @@ class AppKeyResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
-    protected static ?string $navigationLabel = 'App Keys';
+    protected static ?string $navigationLabel = 'API Keys';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Platform';
+    protected static ?string $modelLabel = 'API Key';
+
+    protected static ?string $pluralModelLabel = 'API Keys';
+
+    protected static string|UnitEnum|null $navigationGroup = 'API Apps';
 
     protected static ?int $navigationSort = 3;
 
@@ -42,7 +46,7 @@ class AppKeyResource extends Resource
                 ->columns(2)
                 ->schema([
                     TextEntry::make('studioApp.name')
-                        ->label('Studio App'),
+                        ->label('API App'),
 
                     TextEntry::make('name'),
 

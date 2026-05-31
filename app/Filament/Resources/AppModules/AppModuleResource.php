@@ -21,9 +21,13 @@ class AppModuleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPuzzlePiece;
 
-    protected static ?string $navigationLabel = 'App Modules';
+    protected static ?string $navigationLabel = 'Features';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Platform';
+    protected static ?string $modelLabel = 'Feature';
+
+    protected static ?string $pluralModelLabel = 'Features';
+
+    protected static string|UnitEnum|null $navigationGroup = 'API Apps';
 
     protected static ?int $navigationSort = 2;
 

@@ -19,7 +19,7 @@ class AppKeyForm
                     ->columns(2)
                     ->schema([
                         Select::make('studio_app_id')
-                            ->label('Studio App')
+                            ->label('API App')
                             ->relationship('studioApp', 'name')
                             ->searchable()
                             ->preload()
@@ -28,7 +28,8 @@ class AppKeyForm
 
                         TextInput::make('name')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->helperText('Descriptive name for this key, e.g. Production Server, CI/CD Pipeline.'),
 
                         TagsInput::make('abilities')
                             ->nullable()
@@ -39,7 +40,7 @@ class AppKeyForm
                         DateTimePicker::make('expires_at')
                             ->nullable()
                             ->label('Expires At')
-                            ->helperText('Leave blank for a non-expiring key.'),
+                            ->helperText('Leave blank for a non-expiring key. Set a date to auto-revoke after that time.'),
                     ]),
             ]);
     }

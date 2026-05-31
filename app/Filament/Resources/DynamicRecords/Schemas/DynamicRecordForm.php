@@ -18,18 +18,19 @@ class DynamicRecordForm
                 ->columns(2)
                 ->schema([
                     Select::make('studio_app_id')
-                        ->label('Studio App')
+                        ->label('API App')
                         ->relationship('studioApp', 'name')
                         ->searchable()
                         ->preload()
                         ->required(),
 
                     Select::make('dynamic_entity_id')
-                        ->label('Entity')
+                        ->label('Data Model')
                         ->relationship('dynamicEntity', 'name')
                         ->searchable()
                         ->preload()
-                        ->required(),
+                        ->required()
+                        ->helperText('The Data Model this record belongs to, e.g. Visitors, Hosts.'),
                 ]),
 
             Section::make('Data')
@@ -37,7 +38,7 @@ class DynamicRecordForm
                     Textarea::make('data')
                         ->required()
                         ->rows(10)
-                        ->helperText('JSON data for this record'),
+                        ->helperText('JSON object matching the Data Model schema, e.g. {"full_name":"Jane Smith","badge_number":"V-1042"}.'),
                 ]),
 
             Section::make('Status')

@@ -20,7 +20,7 @@ class MediaItemForm
                 ->columns(2)
                 ->schema([
                     Select::make('studio_app_id')
-                        ->label('Studio App')
+                        ->label('API App')
                         ->relationship('studioApp', 'name')
                         ->searchable()
                         ->preload()
@@ -33,7 +33,8 @@ class MediaItemForm
                             ->pluck('name', 'id')
                             ->toArray())
                         ->nullable()
-                        ->searchable(),
+                        ->searchable()
+                        ->helperText('Optional. Group this file under a Media Collection, e.g. Consent PDFs, Avatars.'),
 
                     FileUpload::make('file_name')
                         ->label('File')
@@ -60,7 +61,8 @@ class MediaItemForm
                     Select::make('visibility')
                         ->options(collect(MediaVisibility::cases())->mapWithKeys(fn ($case) => [$case->value => $case->getLabel()]))
                         ->default(MediaVisibility::Private->value)
-                        ->required(),
+                        ->required()
+                        ->helperText('Public: served without auth. Private: requires active membership. Internal: server-only, never served. Archived: not publicly accessible.'),
 
                     Textarea::make('description')
                         ->nullable()

@@ -18,7 +18,7 @@ class DeviceTypesTable
         return $table
             ->columns([
                 TextColumn::make('studioApp.name')
-                    ->label('Studio App')
+                    ->label('API App')
                     ->searchable()
                     ->sortable(),
 
@@ -53,7 +53,7 @@ class DeviceTypesTable
             ])
             ->filters([
                 SelectFilter::make('studio_app_id')
-                    ->label('Studio App')
+                    ->label('API App')
                     ->relationship('studioApp', 'name')
                     ->searchable()
                     ->preload(),

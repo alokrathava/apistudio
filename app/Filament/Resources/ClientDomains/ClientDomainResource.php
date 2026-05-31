@@ -21,7 +21,11 @@ class ClientDomainResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
 
-    protected static ?string $navigationLabel = 'Client Domains';
+    protected static ?string $navigationLabel = 'Domains';
+
+    protected static ?string $modelLabel = 'Domain';
+
+    protected static ?string $pluralModelLabel = 'Domains';
 
     protected static string|UnitEnum|null $navigationGroup = 'SaaS / Clients';
 

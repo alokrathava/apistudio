@@ -20,7 +20,7 @@ class ClientDomainForm
                     ->columns(2)
                     ->schema([
                         Select::make('client_account_id')
-                            ->label('Client Account')
+                            ->label('Organization')
                             ->relationship('clientAccount', 'name')
                             ->searchable()
                             ->preload()
@@ -29,7 +29,8 @@ class ClientDomainForm
                         TextInput::make('domain')
                             ->required()
                             ->maxLength(255)
-                            ->unique(ignoreRecord: true),
+                            ->unique(ignoreRecord: true)
+                            ->helperText('Domain records are stored for future custom domain routing. Real domain routing is not yet active.'),
 
                         Select::make('status')
                             ->options(ClientDomainStatus::class)

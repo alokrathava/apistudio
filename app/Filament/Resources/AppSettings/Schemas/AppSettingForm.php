@@ -18,7 +18,7 @@ class AppSettingForm
                 ->columns(2)
                 ->schema([
                     Select::make('studio_app_id')
-                        ->label('Studio App')
+                        ->label('API App')
                         ->relationship('studioApp', 'name')
                         ->searchable()
                         ->preload()
@@ -28,11 +28,12 @@ class AppSettingForm
                         ->required()
                         ->maxLength(255)
                         ->alphaDash()
-                        ->helperText('Unique key within this app, e.g. support_email'),
+                        ->helperText('Unique key within this app, e.g. support_email or max_upload_size.'),
 
                     TextInput::make('label')
                         ->nullable()
-                        ->maxLength(255),
+                        ->maxLength(255)
+                        ->helperText('Human-readable label shown in the admin, e.g. Support Email.'),
 
                     Select::make('type')
                         ->options([
@@ -46,34 +47,42 @@ class AppSettingForm
                             'email' => 'Email',
                         ])
                         ->default('string')
-                        ->required(),
-
-                    TextInput::make('group')
-                        ->nullable()
-                        ->maxLength(255)
-                        ->helperText('Optional group to categorise settings'),
-
-                    TextInput::make('sort_order')
-                        ->numeric()
-                        ->default(0)
-                        ->minValue(0),
-
-                    Textarea::make('description')
-                        ->nullable()
-                        ->columnSpanFull(),
+                        ->required()
+                        ->helperText('Determines how the value is cast and validated.'),
 
                     Textarea::make('value')
                         ->nullable()
                         ->columnSpanFull()
-                        ->helperText('Store as JSON — e.g. "hello" for string, 42 for number, true for boolean, {"key":"val"} for object'),
+                        ->helperText('Store as JSON — string: "hello", boolean: true, integer: 42, array: ["a","b"], object: {"key":"val"}.'),
 
                     Toggle::make('is_public')
                         ->label('Public')
-                        ->helperText('Public settings are returned by the settings API'),
+                        ->helperText('Public settings are returned by /api/{app}/settings. Private settings are never exposed.'),
 
                     Toggle::make('is_encrypted')
                         ->label('Encrypted')
-                        ->helperText('Encrypted values will not be exposed in the API or admin table'),
+                        ->helperText('Encrypted values are stored hashed and never returned in the API or admin table.'),
+
+                    Textarea::make('description')
+                        ->nullable()
+                        ->columnSpanFull(),
+                ]),
+
+            Section::make('Advanced')
+                ->collapsible()
+                ->collapsed()
+                ->columns(2)
+                ->schema([
+                    TextInput::make('group')
+                        ->nullable()
+                        ->maxLength(255)
+                        ->helperText('Optional group to categorize settings, e.g. notifications or limits.'),
+
+                    TextInput::make('sort_order')
+                        ->numeric()
+                        ->default(0)
+                        ->minValue(0)
+                        ->helperText('Controls display order within a group.'),
                 ]),
         ]);
     }

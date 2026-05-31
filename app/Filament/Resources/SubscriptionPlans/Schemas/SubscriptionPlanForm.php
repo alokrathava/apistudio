@@ -56,7 +56,8 @@ class SubscriptionPlanForm
                             ->numeric()
                             ->minValue(0)
                             ->default(0)
-                            ->required(),
+                            ->required()
+                            ->helperText('Plan records are structural only. Real billing is not implemented yet.'),
 
                         TextInput::make('currency')
                             ->maxLength(3)

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\DynamicEntities\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -79,6 +80,11 @@ class DynamicEntitiesTable
                     DeleteBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('created_at', 'desc');
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('Create your first Data Model')
+            ->emptyStateDescription('Data Models define generated JSON-based CRUD APIs, e.g. /api/{app}/entities/visitors. Add fields after creating the model.')
+            ->emptyStateActions([
+                CreateAction::make(),
+            ]);
     }
 }

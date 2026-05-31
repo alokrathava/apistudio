@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\StudioApps;
 
+use App\Filament\Resources\StudioApps\Pages\AppWorkspace;
 use App\Filament\Resources\StudioApps\Pages\CreateStudioApp;
 use App\Filament\Resources\StudioApps\Pages\EditStudioApp;
 use App\Filament\Resources\StudioApps\Pages\ListStudioApps;
@@ -36,9 +37,13 @@ class StudioAppResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static ?string $navigationLabel = 'Studio Apps';
+    protected static ?string $navigationLabel = 'API Apps';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Platform';
+    protected static ?string $modelLabel = 'API App';
+
+    protected static ?string $pluralModelLabel = 'API Apps';
+
+    protected static string|UnitEnum|null $navigationGroup = 'API Apps';
 
     protected static ?int $navigationSort = 1;
 
@@ -77,6 +82,7 @@ class StudioAppResource extends Resource
             'create' => CreateStudioApp::route('/create'),
             'view' => ViewStudioApp::route('/{record}'),
             'edit' => EditStudioApp::route('/{record}/edit'),
+            'workspace' => AppWorkspace::route('/{record}/workspace'),
         ];
     }
 

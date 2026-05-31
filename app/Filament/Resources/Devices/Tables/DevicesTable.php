@@ -112,6 +112,8 @@ class DevicesTable
                     DeleteBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('created_at', 'desc');
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('No devices registered yet')
+            ->emptyStateDescription('Devices register through /api/{app}/devices/register after a Device Type is configured. Make sure the Devices feature is enabled for your app.');
     }
 }

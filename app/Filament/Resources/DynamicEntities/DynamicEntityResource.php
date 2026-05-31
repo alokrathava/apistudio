@@ -23,7 +23,11 @@ class DynamicEntityResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTableCells;
 
-    protected static ?string $navigationLabel = 'Entities';
+    protected static ?string $navigationLabel = 'Data Models';
+
+    protected static ?string $modelLabel = 'Data Model';
+
+    protected static ?string $pluralModelLabel = 'Data Models';
 
     protected static string|UnitEnum|null $navigationGroup = 'Dynamic API';
 

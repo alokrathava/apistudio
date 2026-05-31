@@ -19,7 +19,7 @@ class ClientSmtpConfigForm
                     ->columns(2)
                     ->schema([
                         Select::make('client_account_id')
-                            ->label('Client Account')
+                            ->label('Organization')
                             ->relationship('clientAccount', 'name')
                             ->searchable()
                             ->preload()
@@ -27,12 +27,14 @@ class ClientSmtpConfigForm
 
                         TextInput::make('name')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->helperText('Descriptive name for this SMTP configuration, e.g. Transactional Emails.'),
 
                         Select::make('status')
                             ->options(ClientSmtpStatus::class)
                             ->required()
-                            ->default(ClientSmtpStatus::Inactive->value),
+                            ->default(ClientSmtpStatus::Inactive->value)
+                            ->helperText('Email config records are structural only. Real SMTP sending is not implemented yet.'),
                     ]),
 
                 Section::make('Server Settings')

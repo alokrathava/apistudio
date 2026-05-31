@@ -21,7 +21,11 @@ class MediaItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?string $navigationLabel = 'Media Items';
+    protected static ?string $navigationLabel = 'Uploaded Files';
+
+    protected static ?string $modelLabel = 'Uploaded File';
+
+    protected static ?string $pluralModelLabel = 'Uploaded Files';
 
     protected static string|UnitEnum|null $navigationGroup = 'Media';
 

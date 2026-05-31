@@ -73,7 +73,7 @@ class MediaItemsTable
             ])
             ->filters([
                 SelectFilter::make('studio_app_id')
-                    ->label('Studio App')
+                    ->label('API App')
                     ->relationship('studioApp', 'name')
                     ->searchable()
                     ->preload(),
@@ -126,7 +126,9 @@ class MediaItemsTable
                     DeleteBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('created_at', 'desc');
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('No uploaded files yet')
+            ->emptyStateDescription('Files uploaded through the Media API will appear here. Make sure the Media feature is enabled for your app.');
     }
 
     private static function formatBytes(int $bytes): string

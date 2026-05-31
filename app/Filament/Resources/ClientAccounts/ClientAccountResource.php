@@ -29,7 +29,11 @@ class ClientAccountResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice;
 
-    protected static ?string $navigationLabel = 'Client Accounts';
+    protected static ?string $navigationLabel = 'Organizations';
+
+    protected static ?string $modelLabel = 'Organization';
+
+    protected static ?string $pluralModelLabel = 'Organizations';
 
     protected static string|UnitEnum|null $navigationGroup = 'SaaS / Clients';
 

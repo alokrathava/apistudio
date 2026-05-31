@@ -21,7 +21,11 @@ class ClientUserMembershipResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static ?string $navigationLabel = 'Client Members';
+    protected static ?string $navigationLabel = 'Org Members';
+
+    protected static ?string $modelLabel = 'Org Member';
+
+    protected static ?string $pluralModelLabel = 'Org Members';
 
     protected static string|UnitEnum|null $navigationGroup = 'SaaS / Clients';
 

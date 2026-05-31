@@ -21,7 +21,11 @@ class AppSettingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static ?string $navigationLabel = 'App Settings';
+    protected static ?string $navigationLabel = 'Settings';
+
+    protected static ?string $modelLabel = 'Setting';
+
+    protected static ?string $pluralModelLabel = 'Settings';
 
     protected static string|UnitEnum|null $navigationGroup = 'Configuration';
 

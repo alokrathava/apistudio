@@ -24,6 +24,10 @@ class DeviceResource extends Resource
 
     protected static ?string $navigationLabel = 'Devices';
 
+    protected static ?string $modelLabel = 'Device';
+
+    protected static ?string $pluralModelLabel = 'Devices';
+
     protected static string|UnitEnum|null $navigationGroup = 'Devices';
 
     protected static ?int $navigationSort = 2;

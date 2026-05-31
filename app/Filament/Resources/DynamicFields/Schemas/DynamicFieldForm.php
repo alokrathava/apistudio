@@ -19,7 +19,7 @@ class DynamicFieldForm
                 ->columns(2)
                 ->schema([
                     Select::make('dynamic_entity_id')
-                        ->label('Entity')
+                        ->label('Data Model')
                         ->relationship('dynamicEntity', 'name')
                         ->searchable()
                         ->preload()
@@ -28,16 +28,18 @@ class DynamicFieldForm
                     TextInput::make('key')
                         ->required()
                         ->maxLength(100)
-                        ->helperText('JSON/API-safe key (snake_case)'),
+                        ->helperText('JSON property name in API payloads, snake_case, e.g. full_name, badge_number.'),
 
                     TextInput::make('label')
                         ->required()
-                        ->maxLength(255),
+                        ->maxLength(255)
+                        ->helperText('Human-readable field label, e.g. Full Name.'),
 
                     Select::make('type')
                         ->options(collect(DynamicFieldType::cases())->mapWithKeys(fn ($case) => [$case->value => $case->getLabel()]))
                         ->required()
-                        ->default(DynamicFieldType::String->value),
+                        ->default(DynamicFieldType::String->value)
+                        ->helperText('Data type determines validation behavior in API payloads.'),
 
                     TextInput::make('sort_order')
                         ->numeric()
@@ -52,29 +54,41 @@ class DynamicFieldForm
             Section::make('Flags')
                 ->columns(4)
                 ->schema([
-                    Toggle::make('is_required')->label('Required')->default(false),
-                    Toggle::make('is_unique')->label('Unique')->default(false),
-                    Toggle::make('is_searchable')->label('Searchable')->default(false),
-                    Toggle::make('is_filterable')->label('Filterable')->default(false),
+                    Toggle::make('is_required')
+                        ->label('Required')
+                        ->default(false)
+                        ->helperText('Required in create/update payloads.'),
+                    Toggle::make('is_unique')
+                        ->label('Unique')
+                        ->default(false)
+                        ->helperText('Must be unique within this Data Model.'),
+                    Toggle::make('is_searchable')
+                        ->label('Searchable')
+                        ->default(false),
+                    Toggle::make('is_filterable')
+                        ->label('Filterable')
+                        ->default(false),
                 ]),
 
-            Section::make('Options & Defaults')
+            Section::make('Advanced')
+                ->collapsible()
+                ->collapsed()
                 ->schema([
                     Textarea::make('options')
                         ->nullable()
-                        ->helperText('JSON array of allowed enum options, e.g. ["red","blue"]'),
+                        ->helperText('For enum type: JSON array of allowed values, e.g. ["guest","vendor","interview","employee"].'),
 
                     Textarea::make('default_value')
                         ->nullable()
-                        ->helperText('JSON default, e.g. {"value": "default text"}'),
+                        ->helperText('Must be valid JSON, e.g. "pending" for string, 0 for integer, false for boolean.'),
 
                     Textarea::make('validation_rules')
                         ->nullable()
-                        ->helperText('JSON extra validation rules'),
+                        ->helperText('Extra Laravel validation rules as JSON, e.g. {"min":1,"max":255}.'),
 
                     Textarea::make('metadata')
                         ->nullable()
-                        ->helperText('Optional JSON metadata'),
+                        ->helperText('Optional JSON metadata for this field.'),
                 ]),
         ]);
     }

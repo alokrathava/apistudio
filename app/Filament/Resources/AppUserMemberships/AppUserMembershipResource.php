@@ -21,7 +21,11 @@ class AppUserMembershipResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static ?string $navigationLabel = 'App Memberships';
+    protected static ?string $navigationLabel = 'App Access';
+
+    protected static ?string $modelLabel = 'App Access';
+
+    protected static ?string $pluralModelLabel = 'App Access';
 
     protected static string|UnitEnum|null $navigationGroup = 'Access';
 

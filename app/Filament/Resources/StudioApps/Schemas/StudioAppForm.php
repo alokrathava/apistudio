@@ -22,17 +22,19 @@ class StudioAppForm
                     ->columns(2)
                     ->schema([
                         Select::make('client_account_id')
-                            ->label('Client Account')
+                            ->label('Organization')
                             ->relationship('clientAccount', 'name')
                             ->searchable()
                             ->preload()
                             ->nullable()
-                            ->placeholder('No client (standalone app)'),
+                            ->placeholder('No organization (standalone app)')
+                            ->helperText('Optional organization/client that owns this API App.'),
 
                         TextInput::make('name')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
+                            ->helperText('Human-readable app name, e.g. Visitor Management.')
                             ->afterStateUpdated(function (string $operation, ?string $state, callable $set): void {
                                 if ($operation === 'create' && $state) {
                                     $set('slug', Str::slug($state));
@@ -43,27 +45,31 @@ class StudioAppForm
                         Select::make('status')
                             ->options(StudioAppStatus::class)
                             ->required()
-                            ->default(StudioAppStatus::Active->value),
+                            ->default(StudioAppStatus::Active->value)
+                            ->helperText('Controls whether the app is active, inactive, in maintenance, or archived.'),
 
                         TextInput::make('slug')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->alphaDash(),
+                            ->alphaDash()
+                            ->helperText('Internal admin-friendly identifier, auto-generated from name.'),
 
                         TextInput::make('api_namespace')
                             ->label('API Namespace')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->alphaDash(),
+                            ->alphaDash()
+                            ->helperText('Public API namespace used in routes, e.g. visitor-management → /api/visitor-management/...'),
 
                         Textarea::make('description')
                             ->columnSpanFull()
                             ->nullable(),
 
                         Toggle::make('is_enabled')
-                            ->default(true),
+                            ->default(true)
+                            ->helperText('Disables the app even if status is active.'),
                     ]),
 
                 Section::make('Metadata')

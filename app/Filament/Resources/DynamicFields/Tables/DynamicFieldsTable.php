@@ -4,6 +4,7 @@ namespace App\Filament\Resources\DynamicFields\Tables;
 
 use App\Enums\DynamicFieldType;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -79,6 +80,11 @@ class DynamicFieldsTable
                     DeleteBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('sort_order');
+            ->defaultSort('sort_order')
+            ->emptyStateHeading('No fields defined yet')
+            ->emptyStateDescription('Fields define the schema, validation, and payload structure for a Data Model.')
+            ->emptyStateActions([
+                CreateAction::make(),
+            ]);
     }
 }

@@ -22,7 +22,11 @@ class DynamicRecordResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static ?string $navigationLabel = 'Records';
+    protected static ?string $navigationLabel = 'Data Records';
+
+    protected static ?string $modelLabel = 'Data Record';
+
+    protected static ?string $pluralModelLabel = 'Data Records';
 
     protected static string|UnitEnum|null $navigationGroup = 'Dynamic API';
 

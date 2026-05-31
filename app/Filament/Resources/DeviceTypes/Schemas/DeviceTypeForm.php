@@ -19,7 +19,7 @@ class DeviceTypeForm
                 ->columns(2)
                 ->schema([
                     Select::make('studio_app_id')
-                        ->label('Studio App')
+                        ->label('API App')
                         ->relationship('studioApp', 'name')
                         ->searchable()
                         ->preload()
@@ -29,33 +29,36 @@ class DeviceTypeForm
                         ->required()
                         ->maxLength(100)
                         ->alphaDash()
-                        ->helperText('Unique key within this app'),
+                        ->helperText('Unique key within this app, e.g. reception-kiosk, tablet-kiosk, security-desk.'),
 
                     TextInput::make('name')
                         ->required()
-                        ->maxLength(255),
+                        ->maxLength(255)
+                        ->helperText('Human-readable name, e.g. Reception Kiosk.'),
 
                     Select::make('category')
                         ->options(collect(DeviceCategory::cases())->mapWithKeys(fn ($case) => [$case->value => $case->getLabel()]))
-                        ->nullable(),
+                        ->nullable()
+                        ->helperText('Optional device category for grouping.'),
 
                     Textarea::make('description')
                         ->nullable()
                         ->columnSpanFull(),
 
+                    Toggle::make('is_enabled')
+                        ->label('Enabled')
+                        ->default(true)
+                        ->helperText('Disabled types will not be accepted during device registration.'),
+
                     Textarea::make('capabilities')
                         ->nullable()
                         ->columnSpanFull()
-                        ->helperText('Optional JSON capabilities array'),
+                        ->helperText('Optional JSON capabilities array, e.g. ["camera","nfc","printer"].'),
 
                     Textarea::make('metadata')
                         ->nullable()
                         ->columnSpanFull()
-                        ->helperText('Optional JSON metadata'),
-
-                    Toggle::make('is_enabled')
-                        ->label('Enabled')
-                        ->default(true),
+                        ->helperText('Optional JSON metadata.'),
                 ]),
         ]);
     }

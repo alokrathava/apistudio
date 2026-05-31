@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\AppModules\Schemas;
 
-use App\Models\StudioApp;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -21,32 +20,35 @@ class AppModuleForm
                     ->columns(2)
                     ->schema([
                         Select::make('studio_app_id')
-                            ->label('Studio App')
+                            ->label('API App')
                             ->relationship('studioApp', 'name')
                             ->searchable()
                             ->preload()
                             ->required(),
 
                         Select::make('module_key')
-                            ->label('Module Key')
+                            ->label('Feature')
                             ->options([
-                                'auth' => 'Auth',
-                                'settings' => 'Settings',
-                                'feature_flags' => 'Feature Flags',
-                                'media' => 'Media',
-                                'devices' => 'Devices',
-                                'dynamic_api' => 'Dynamic API',
-                                'observability' => 'Observability',
+                                'auth' => 'Auth — register/login/logout/me endpoints',
+                                'settings' => 'Settings — public settings API',
+                                'feature_flags' => 'Feature Flags — feature flag API',
+                                'media' => 'Media — file upload and media endpoints',
+                                'devices' => 'Devices — device registration and check-in',
+                                'dynamic_api' => 'Dynamic API — generated CRUD APIs for Data Models',
+                                'observability' => 'Observability — request logging and diagnostics',
                             ])
                             ->required()
-                            ->searchable(),
+                            ->searchable()
+                            ->helperText('Each feature enables a specific set of API endpoints for this app.'),
 
                         TextInput::make('name')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->helperText('Human-readable name for this feature, e.g. Auth.'),
 
                         Toggle::make('is_enabled')
-                            ->default(true),
+                            ->default(true)
+                            ->helperText('Disable to turn off this feature without removing it.'),
 
                         Textarea::make('description')
                             ->nullable()

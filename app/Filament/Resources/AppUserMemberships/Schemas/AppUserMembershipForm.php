@@ -20,11 +20,12 @@ class AppUserMembershipForm
                     ->columns(2)
                     ->schema([
                         Select::make('studio_app_id')
-                            ->label('Studio App')
+                            ->label('API App')
                             ->relationship('studioApp', 'name')
                             ->searchable()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->helperText('The API App this user will have access to.'),
 
                         Select::make('user_id')
                             ->label('User')
@@ -35,11 +36,13 @@ class AppUserMembershipForm
 
                         Select::make('role')
                             ->options(AppUserRole::class)
-                            ->required(),
+                            ->required()
+                            ->helperText('Role inside this API App. Different from Filament admin roles.'),
 
                         Select::make('status')
                             ->options(AppUserMembershipStatus::class)
-                            ->required(),
+                            ->required()
+                            ->helperText('Only active members can access protected app APIs.'),
 
                         DateTimePicker::make('joined_at')
                             ->nullable(),
@@ -49,7 +52,8 @@ class AppUserMembershipForm
 
                         KeyValue::make('permissions')
                             ->nullable()
-                            ->columnSpanFull(),
+                            ->columnSpanFull()
+                            ->helperText('Optional JSON key-value permissions for fine-grained access control.'),
                     ]),
             ]);
     }

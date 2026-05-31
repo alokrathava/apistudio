@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AppModules\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
@@ -18,12 +19,12 @@ class AppModulesTable
         return $table
             ->columns([
                 TextColumn::make('studioApp.name')
-                    ->label('Studio App')
+                    ->label('API App')
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('module_key')
-                    ->label('Module Key')
+                    ->label('Feature')
                     ->badge()
                     ->searchable()
                     ->sortable(),
@@ -48,7 +49,7 @@ class AppModulesTable
             ])
             ->filters([
                 SelectFilter::make('studio_app_id')
-                    ->label('Studio App')
+                    ->label('API App')
                     ->relationship('studioApp', 'name')
                     ->searchable()
                     ->preload(),
@@ -66,6 +67,11 @@ class AppModulesTable
                     DeleteBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('created_at', 'desc');
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('No features enabled yet')
+            ->emptyStateDescription('Enable features such as Auth, Media, Devices, Dynamic API, and Observability for an API App.')
+            ->emptyStateActions([
+                CreateAction::make(),
+            ]);
     }
 }

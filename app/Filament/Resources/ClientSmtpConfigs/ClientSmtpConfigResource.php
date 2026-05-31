@@ -21,7 +21,11 @@ class ClientSmtpConfigResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
-    protected static ?string $navigationLabel = 'SMTP Configs';
+    protected static ?string $navigationLabel = 'Email Config';
+
+    protected static ?string $modelLabel = 'Email Config';
+
+    protected static ?string $pluralModelLabel = 'Email Configs';
 
     protected static string|UnitEnum|null $navigationGroup = 'SaaS / Clients';
 

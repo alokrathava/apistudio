@@ -25,6 +25,10 @@ class SubscriptionPlanResource extends Resource
 
     protected static ?string $navigationLabel = 'Subscription Plans';
 
+    protected static ?string $modelLabel = 'Subscription Plan';
+
+    protected static ?string $pluralModelLabel = 'Subscription Plans';
+
     protected static string|UnitEnum|null $navigationGroup = 'SaaS / Clients';
 
     protected static ?int $navigationSort = 3;
