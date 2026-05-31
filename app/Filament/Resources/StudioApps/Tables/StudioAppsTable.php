@@ -27,6 +27,13 @@ class StudioAppsTable
                     ->sortable()
                     ->weight('bold'),
 
+                TextColumn::make('clientAccount.name')
+                    ->label('Client')
+                    ->searchable()
+                    ->sortable()
+                    ->placeholder('Standalone')
+                    ->toggleable(),
+
                 TextColumn::make('slug')
                     ->searchable()
                     ->sortable()
@@ -69,6 +76,12 @@ class StudioAppsTable
                     ->label('Enabled')
                     ->trueLabel('Enabled only')
                     ->falseLabel('Disabled only'),
+
+                SelectFilter::make('client_account_id')
+                    ->label('Client')
+                    ->relationship('clientAccount', 'name')
+                    ->searchable()
+                    ->preload(),
             ])
             ->recordActions([
                 ViewAction::make(),

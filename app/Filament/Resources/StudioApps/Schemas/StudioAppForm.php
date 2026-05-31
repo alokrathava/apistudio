@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\StudioApps\Schemas;
 
 use App\Enums\StudioAppStatus;
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -22,6 +21,14 @@ class StudioAppForm
                 Section::make()
                     ->columns(2)
                     ->schema([
+                        Select::make('client_account_id')
+                            ->label('Client Account')
+                            ->relationship('clientAccount', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->nullable()
+                            ->placeholder('No client (standalone app)'),
+
                         TextInput::make('name')
                             ->required()
                             ->maxLength(255)

@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'slug', 'description', 'api_namespace', 'status', 'is_enabled', 'metadata'])]
+#[Fillable(['client_account_id', 'name', 'slug', 'description', 'api_namespace', 'status', 'is_enabled', 'metadata'])]
 class StudioApp extends Model
 {
     /** @use HasFactory<StudioAppFactory> */
@@ -38,6 +39,12 @@ class StudioApp extends Model
             'is_enabled' => 'boolean',
             'metadata' => 'array',
         ];
+    }
+
+    /** @return BelongsTo<ClientAccount, $this> */
+    public function clientAccount(): BelongsTo
+    {
+        return $this->belongsTo(ClientAccount::class);
     }
 
     /** @return HasMany<AppModule, $this> */
