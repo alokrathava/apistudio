@@ -1754,46 +1754,44 @@ POST /api/visitor-management/media                  → capture badge photo
 
 API Studio runs as a standard Laravel application. Here is what the runtime environment looks like.
 
-```mermaid
 graph TB
-    subgraph Internet["Internet / LAN"]
-        CLIENTS["API Consumers\n(PWA, Mobile, Kiosk, Desktop)"]
-        ADMINBROWSER["Admin Browser\n(Platform Admin)"]
+    subgraph Internet ["Internet / LAN"]
+        CLIENTS["API Consumers<br>(PWA, Mobile, Kiosk, Desktop)"]
+        ADMINBROWSER["Admin Browser<br>(Platform Admin)"]
         EMAILRECIP["Email Recipient"]
         WEBHOOKREC["Webhook Receiver"]
     end
 
-    subgraph Server["Application Server"]
-        NGINX["Web Server\n(Nginx / Apache)"]
+    subgraph Server ["Application Server"]
+        NGINX["Web Server<br>(Nginx / Apache)"]
         PHP["PHP 8.3 FPM"]
         LARAVEL["Laravel 13 Application"]
-        SCHED["Laravel Scheduler\n(cron: * * * * *)"]
-        QUEUE["Queue Worker (optional)\nLaravel Horizon / queue:work"]
-        TELESCOPE["Laravel Telescope\n(local/debug only)"]
+        SCHED["Laravel Scheduler<br>(cron: * * * * *)"]
+        QUEUE["Queue Worker (optional)<br>Laravel Horizon / queue:work"]
+        TELESCOPE["Laravel Telescope<br>(local/debug only)"]
     end
 
-    subgraph Storage["Storage Layer"]
-        MYSQL["MySQL Database\n(all app data)"]
-        FILES["Filesystem / S3\n(media uploads)"]
-        CACHE["Cache\n(Redis / file)"]
+    subgraph Storage ["Storage Layer"]
+        MYSQL["MySQL Database<br>(all app data)"]
+        FILES["Filesystem / S3<br>(media uploads)"]
+        CACHE["Cache<br>(Redis / file)"]
     end
 
-    subgraph Mail["Mail"]
-        SMTP["SMTP Server\n(configured via .env)"]
+    subgraph Mail ["Mail"]
+        SMTP["SMTP Server<br>(configured via .env)"]
     end
 
-    CLIENTS -->|HTTPS /api/{app}/...| NGINX
-    ADMINBROWSER -->|HTTPS /admin/...| NGINX
+    CLIENTS -->|"HTTPS /api/{app}/..."| NGINX
+    ADMINBROWSER -->|"HTTPS /admin/..."| NGINX
     NGINX --> PHP --> LARAVEL
     LARAVEL --> MYSQL
     LARAVEL --> FILES
     LARAVEL --> CACHE
-    SCHED -->|every 15 min: api-health:evaluate| LARAVEL
-    SCHED -->|every hour: api-health:send-digest| LARAVEL
-    SCHED -->|daily: api-logs:prune| LARAVEL
+    SCHED -->|"every 15 min: api-health:evaluate"| LARAVEL
+    SCHED -->|"every hour: api-health:send-digest"| LARAVEL
+    SCHED -->|"daily: api-logs:prune"| LARAVEL
     LARAVEL --> SMTP --> EMAILRECIP
     LARAVEL --> WEBHOOKREC
-```
 
 ### Important runtime notes
 
