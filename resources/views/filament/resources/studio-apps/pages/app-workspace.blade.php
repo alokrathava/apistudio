@@ -1,6 +1,34 @@
 <x-filament-panels::page>
 
     {{-- ═══════════════════════════════════════════════════════════════════════
+         POST-CREATE PRACTICE GUIDANCE
+    ═══════════════════════════════════════════════════════════════════════ --}}
+    @if($this->isJustCreated())
+    <div
+        x-data="{ show: true }"
+        x-show="show"
+        x-transition
+        class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-700 dark:bg-green-900/20"
+    >
+        <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+                <p class="font-semibold text-green-800 dark:text-green-200">🎉 Your API App is ready! Practice using it:</p>
+                <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-green-700 dark:text-green-300">
+                    <li>Scroll to <strong>API Docs</strong> below and find an endpoint</li>
+                    <li>Copy a cURL example and paste it in your terminal</li>
+                    <li>Or use the <strong>Test Console</strong> section to send a request directly</li>
+                    <li>Check the <strong>API Logs</strong> to see your request logged</li>
+                    <li>Come back and add more Data Models or Features anytime</li>
+                </ol>
+            </div>
+            <button type="button" @click="show = false" class="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200">
+                <x-heroicon-o-x-mark class="h-5 w-5" />
+            </button>
+        </div>
+    </div>
+    @endif
+
+    {{-- ═══════════════════════════════════════════════════════════════════════
          WORKSPACE HEADER
     ═══════════════════════════════════════════════════════════════════════ --}}
     <x-filament::section>
@@ -1303,10 +1331,13 @@
         $notifSettings        = $this->getNotificationSettings();
         $recentNotifications  = $this->getRecentAlertNotifications();
         $notifResourceUrl     = $this->getAlertNotificationsResourceUrl();
+        $latestDigest         = $this->getLatestDigestNotification();
+        $latestWebhook        = $this->getLatestWebhookNotification();
+        $recentFailed         = $this->getRecentFailedNotifications();
     @endphp
     <x-filament::section
         heading="Alert Notifications"
-        description="Email notification configuration and recent delivery history for health alerts."
+        description="Email, digest, and webhook notification configuration and delivery history for health alerts."
         collapsible
         collapsed
     >
@@ -1345,6 +1376,12 @@
                         <span class="font-mono font-semibold text-gray-700 dark:text-gray-300">{{ $notifSettings['cooldown_minutes'] }}min</span>
                     </div>
                     <div class="flex items-center justify-between gap-2">
+                        <span class="text-gray-500 dark:text-gray-400">Digest</span>
+                        <x-filament::badge :color="$notifSettings['digest_enabled'] ? 'success' : 'gray'" size="sm">
+                            {{ $notifSettings['digest_enabled'] ? ucfirst($notifSettings['digest_frequency']) : 'Disabled' }}
+                        </x-filament::badge>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-gray-500 dark:text-gray-400">Webhook</span>
                         <x-filament::badge :color="$notifSettings['webhook_notifications_enabled'] ? 'info' : 'gray'" size="sm">
                             {{ $notifSettings['webhook_notifications_enabled'] ? 'Enabled' : 'Disabled' }}
@@ -1370,15 +1407,80 @@
                         </div>
                     @endif
                 </div>
+
+                {{-- Webhook URL host + HMAC secret status --}}
+                @if($notifSettings['webhook_notifications_enabled'])
+                    <div class="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-gray-500 dark:text-gray-400">Webhook host</span>
+                            @if($notifSettings['webhook_url'])
+                                <span class="font-mono text-gray-700 dark:text-gray-300">{{ parse_url($notifSettings['webhook_url'], PHP_URL_HOST) }}</span>
+                            @else
+                                <span class="text-warning-600 dark:text-warning-400">Not configured</span>
+                            @endif
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-gray-500 dark:text-gray-400">HMAC secret</span>
+                            <x-filament::badge :color="$notifSettings['has_webhook_secret'] ? 'success' : 'gray'" size="sm">
+                                {{ $notifSettings['has_webhook_secret'] ? 'Configured' : 'Not set' }}
+                            </x-filament::badge>
+                        </div>
+                    </div>
+                @endif
             @endif
 
             <p class="mt-3 text-xs text-gray-400 dark:text-gray-500">
-                Configure notifications via App Settings keys:
+                Configure via App Settings:
                 <code>health_notifications_enabled</code>,
                 <code>health_notification_emails</code>,
-                <code>health_notify_warning</code>,
-                <code>health_notification_cooldown_minutes</code>.
+                <code>health_notification_digest_enabled</code>,
+                <code>health_notification_digest_frequency</code>,
+                <code>health_webhook_notifications_enabled</code>,
+                <code>health_webhook_url</code>,
+                <code>health_webhook_secret</code>.
             </p>
+        </div>
+
+        {{-- Latest digest & webhook status --}}
+        <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-md border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-950">
+                <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Latest Digest</p>
+                @if($latestDigest)
+                    <div class="flex items-center gap-2 text-xs">
+                        <x-heroicon-o-check-circle class="h-4 w-4 flex-shrink-0 text-success-500" />
+                        <span class="text-gray-700 dark:text-gray-300">Sent to {{ $latestDigest->recipient }}</span>
+                        <span class="text-gray-400">{{ $latestDigest->sent_at?->diffForHumans() }}</span>
+                    </div>
+                @else
+                    <p class="text-xs text-gray-400 dark:text-gray-500">No digest sent yet. Enable <code>health_notification_digest_enabled</code> and run <code>api-health:send-digest</code>.</p>
+                @endif
+            </div>
+            <div class="rounded-md border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-950">
+                <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Latest Webhook</p>
+                @if($latestWebhook)
+                    @php
+                        $whColor = match($latestWebhook->status) {
+                            'sent'    => 'text-success-500',
+                            'failed'  => 'text-danger-500',
+                            'skipped' => 'text-gray-400',
+                            default   => 'text-info-500',
+                        };
+                        $whIcon = match($latestWebhook->status) {
+                            'sent'    => 'heroicon-o-check-circle',
+                            'failed'  => 'heroicon-o-x-circle',
+                            'skipped' => 'heroicon-o-minus-circle',
+                            default   => 'heroicon-o-clock',
+                        };
+                    @endphp
+                    <div class="flex items-center gap-2 text-xs">
+                        <x-dynamic-component :component="$whIcon" class="h-4 w-4 flex-shrink-0 {{ $whColor }}" />
+                        <span class="font-semibold uppercase {{ $whColor }}">{{ $latestWebhook->status }}</span>
+                        <span class="text-gray-400">{{ $latestWebhook->created_at->diffForHumans() }}</span>
+                    </div>
+                @else
+                    <p class="text-xs text-gray-400 dark:text-gray-500">No webhook delivery yet. Enable <code>health_webhook_notifications_enabled</code> and set <code>health_webhook_url</code>.</p>
+                @endif
+            </div>
         </div>
 
         {{-- Recent notification history --}}
@@ -1408,14 +1510,14 @@
                                 'skipped' => 'heroicon-o-minus-circle',
                                 default   => 'heroicon-o-clock',
                             };
+                            $notifType    = ($notif->payload['notification_type'] ?? 'alert');
+                            $channelLabel = ucfirst($notif->channel).($notifType === 'digest' ? ' Digest' : '');
                         @endphp
                         <div class="flex items-center gap-3 py-2 text-sm">
                             <x-dynamic-component :component="$statusIcon" class="h-4 w-4 flex-shrink-0 {{ $statusColor }}" />
-                            <span class="w-12 text-xs font-semibold uppercase {{ $statusColor }}">{{ $notif->status }}</span>
-                            <span class="flex-1 truncate text-xs text-gray-700 dark:text-gray-300">
-                                {{ $notif->recipient ?? '—' }}
-                            </span>
-                            <span class="text-xs text-gray-400">{{ $notif->appHealthAlert?->title ? \Illuminate\Support\Str::limit($notif->appHealthAlert->title, 30) : '—' }}</span>
+                            <span class="w-14 text-xs font-semibold uppercase {{ $statusColor }}">{{ $notif->status }}</span>
+                            <span class="w-20 shrink-0 truncate text-xs text-gray-500 dark:text-gray-400">{{ $channelLabel }}</span>
+                            <span class="flex-1 truncate text-xs text-gray-700 dark:text-gray-300">{{ $notif->recipient ?? '—' }}</span>
                             <span class="text-xs text-gray-400">{{ $notif->created_at->diffForHumans() }}</span>
                         </div>
                     @endforeach
@@ -1423,13 +1525,23 @@
             @endif
         </div>
 
-        {{-- Webhook status note --}}
-        <div class="mt-4 rounded-md border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
-            <div class="flex items-center gap-2">
-                <x-heroicon-o-link class="h-4 w-4 flex-shrink-0" />
-                <span>Webhook notifications are planned but not yet active. Configure <code>health_webhook_url</code> in App Settings for future use.</span>
+        {{-- Recent failures panel --}}
+        @if($recentFailed->isNotEmpty())
+            <div class="mt-4 rounded-md border border-danger-200 bg-danger-50 p-3 dark:border-danger-800 dark:bg-danger-950">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-danger-600 dark:text-danger-400">Recent Failures</p>
+                <div class="flex flex-col gap-1">
+                    @foreach($recentFailed as $failedNotif)
+                        <div class="text-xs text-danger-700 dark:text-danger-300">
+                            [{{ ucfirst($failedNotif->channel) }}] {{ $failedNotif->recipient }} — {{ $failedNotif->error_message ? \Illuminate\Support\Str::limit($failedNotif->error_message, 60) : 'Unknown error' }}
+                            <span class="text-gray-400">{{ $failedNotif->failed_at?->diffForHumans() }}</span>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="mt-2 text-xs text-danger-600 dark:text-danger-400">
+                    Run <code>php artisan api-health:retry-notifications</code> to retry failed deliveries.
+                </p>
             </div>
-        </div>
+        @endif
     </x-filament::section>
 
     {{-- ═══════════════════════════════════════════════════════════════════════

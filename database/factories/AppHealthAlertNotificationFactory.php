@@ -64,4 +64,30 @@ class AppHealthAlertNotificationFactory extends Factory
             'studio_app_id' => $alert->studio_app_id,
         ]);
     }
+
+    public function webhook(): static
+    {
+        return $this->state([
+            'channel' => 'webhook',
+            'recipient' => 'example.com',
+            'subject' => 'api_studio.health_alert.triggered',
+            'payload' => ['notification_type' => 'alert', 'hmac_signed' => false],
+        ]);
+    }
+
+    public function digest(): static
+    {
+        return $this->state([
+            'app_health_alert_id' => null,
+            'channel' => 'email',
+            'subject' => '[API Studio] Daily Health Digest',
+            'payload' => [
+                'notification_type' => 'digest',
+                'frequency' => 'daily',
+                'period_start' => now()->subDay()->toIso8601String(),
+                'period_end' => now()->toIso8601String(),
+                'alert_count' => 0,
+            ],
+        ]);
+    }
 }

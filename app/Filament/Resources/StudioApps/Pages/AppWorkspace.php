@@ -104,6 +104,13 @@ class AppWorkspace extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('create_data_model')
+                ->label('Create Data Model')
+                ->icon('heroicon-o-table-cells')
+                ->color('info')
+                ->url(StudioAppResource::getUrl('data-model-builder', ['record' => $this->getApp()]))
+                ->visible(fn (): bool => $this->hasModule('dynamic_api')),
+
             Action::make('download_docs')
                 ->label('Download API Docs')
                 ->icon('heroicon-o-arrow-down-tray')
@@ -124,6 +131,11 @@ class AppWorkspace extends Page
                 ->icon('heroicon-o-pencil-square')
                 ->color('gray'),
         ];
+    }
+
+    public function isJustCreated(): bool
+    {
+        return request()->query('created') === '1';
     }
 
     // ─── Computed workspace state ────────────────────────────────────────────
@@ -2191,6 +2203,34 @@ class AppWorkspace extends Page
         return $this->getApp()->appHealthAlertNotifications()
             ->with('appHealthAlert')
             ->orderByDesc('created_at')
+            ->limit(8)
+            ->get();
+    }
+
+    public function getLatestDigestNotification(): ?AppHealthAlertNotification
+    {
+        return $this->getApp()->appHealthAlertNotifications()
+            ->where('channel', 'email')
+            ->whereRaw("JSON_EXTRACT(payload, '$.notification_type') = 'digest'")
+            ->where('status', 'sent')
+            ->orderByDesc('sent_at')
+            ->first();
+    }
+
+    public function getLatestWebhookNotification(): ?AppHealthAlertNotification
+    {
+        return $this->getApp()->appHealthAlertNotifications()
+            ->where('channel', 'webhook')
+            ->orderByDesc('created_at')
+            ->first();
+    }
+
+    /** @return Collection<int, AppHealthAlertNotification> */
+    public function getRecentFailedNotifications(): Collection
+    {
+        return $this->getApp()->appHealthAlertNotifications()
+            ->where('status', 'failed')
+            ->orderByDesc('failed_at')
             ->limit(5)
             ->get();
     }

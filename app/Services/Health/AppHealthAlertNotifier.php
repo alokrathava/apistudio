@@ -59,15 +59,14 @@ class AppHealthAlertNotifier
         }
 
         $emails = $settings->notificationEmails();
-
-        if (empty($emails)) {
-            return;
-        }
-
         $cooldown = $settings->cooldownMinutes();
 
         foreach ($emails as $email) {
             $this->sendEmailNotification($alert, $email, $cooldown);
+        }
+
+        if ($settings->webhookNotificationsEnabled()) {
+            $this->sendWebhookNotification($alert, $settings, $cooldown);
         }
     }
 
@@ -85,6 +84,7 @@ class AppHealthAlertNotifier
             'status' => 'pending',
             'subject' => (new AppHealthAlertTriggeredNotification($alert))->buildSubject(),
             'payload' => [
+                'notification_type' => 'alert',
                 'alert_id' => $alert->id,
                 'level' => $alert->level,
                 'type' => $alert->type,
@@ -102,6 +102,24 @@ class AppHealthAlertNotifier
             Log::warning('AppHealthAlertNotifier: email delivery failed', [
                 'alert_id' => $alert->id,
                 'recipient' => $email,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function sendWebhookNotification(AppHealthAlert $alert, AppHealthNotificationSettings $settings, int $cooldownMinutes): void
+    {
+        $webhookRecipient = $settings->webhookUrl() ? parse_url($settings->webhookUrl(), PHP_URL_HOST) : 'webhook';
+
+        if ($webhookRecipient !== null && $this->isInCooldown($alert, 'webhook', $webhookRecipient, $cooldownMinutes)) {
+            return;
+        }
+
+        try {
+            (new AppHealthWebhookDelivery($settings))->deliver($alert);
+        } catch (\Throwable $e) {
+            Log::warning('AppHealthAlertNotifier: webhook delivery error', [
+                'alert_id' => $alert->id,
                 'error' => $e->getMessage(),
             ]);
         }

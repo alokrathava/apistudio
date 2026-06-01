@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -45,7 +46,7 @@ class AppHealthAlertNotificationResource extends Resource
 
                     TextEntry::make('appHealthAlert.title')
                         ->label('Alert')
-                        ->placeholder('—'),
+                        ->placeholder('Digest or no specific alert'),
 
                     TextEntry::make('channel')
                         ->badge()
@@ -53,6 +54,16 @@ class AppHealthAlertNotificationResource extends Resource
                             'email' => 'info',
                             'webhook' => 'warning',
                             'internal' => 'gray',
+                            default => 'gray',
+                        }),
+
+                    TextEntry::make('payload.notification_type')
+                        ->label('Type')
+                        ->badge()
+                        ->default('alert')
+                        ->color(fn (?string $state): string => match ($state) {
+                            'digest' => 'success',
+                            'alert' => 'info',
                             default => 'gray',
                         }),
 
@@ -94,6 +105,7 @@ class AppHealthAlertNotificationResource extends Resource
                 ]),
 
             Section::make('Payload')
+                ->description('Sanitized delivery metadata. Does not contain secrets.')
                 ->schema([
                     TextEntry::make('payload')
                         ->label('')
@@ -125,6 +137,16 @@ class AppHealthAlertNotificationResource extends Resource
                         'email' => 'info',
                         'webhook' => 'warning',
                         'internal' => 'gray',
+                        default => 'gray',
+                    }),
+
+                TextColumn::make('payload.notification_type')
+                    ->label('Type')
+                    ->badge()
+                    ->default('alert')
+                    ->color(fn (?string $state): string => match ($state) {
+                        'digest' => 'success',
+                        'alert' => 'info',
                         default => 'gray',
                     }),
 
@@ -181,6 +203,18 @@ class AppHealthAlertNotificationResource extends Resource
                         'failed' => 'Failed',
                         'skipped' => 'Skipped',
                     ]),
+
+                Filter::make('digest')
+                    ->label('Digest Only')
+                    ->query(fn ($query) => $query->whereRaw("JSON_EXTRACT(payload, '$.notification_type') = 'digest'")),
+
+                Filter::make('alert_only')
+                    ->label('Alert Only (not digest)')
+                    ->query(fn ($query) => $query->where(function ($q) {
+                        $q->whereNull('payload')
+                            ->orWhereRaw("JSON_EXTRACT(payload, '$.notification_type') != 'digest'")
+                            ->orWhereRaw("JSON_EXTRACT(payload, '$.notification_type') IS NULL");
+                    })),
             ])
             ->paginated([25, 50, 100]);
     }

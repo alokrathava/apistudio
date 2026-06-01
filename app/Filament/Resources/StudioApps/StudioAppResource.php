@@ -4,6 +4,7 @@ namespace App\Filament\Resources\StudioApps;
 
 use App\Filament\Resources\StudioApps\Pages\AppWorkspace;
 use App\Filament\Resources\StudioApps\Pages\CreateStudioApp;
+use App\Filament\Resources\StudioApps\Pages\DataModelBuilder;
 use App\Filament\Resources\StudioApps\Pages\EditStudioApp;
 use App\Filament\Resources\StudioApps\Pages\ListStudioApps;
 use App\Filament\Resources\StudioApps\Pages\ViewStudioApp;
@@ -83,6 +84,7 @@ class StudioAppResource extends Resource
             'view' => ViewStudioApp::route('/{record}'),
             'edit' => EditStudioApp::route('/{record}/edit'),
             'workspace' => AppWorkspace::route('/{record}/workspace'),
+            'data-model-builder' => DataModelBuilder::route('/{record}/data-model-builder'),
         ];
     }
 
