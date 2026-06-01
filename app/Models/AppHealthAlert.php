@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'studio_app_id',
@@ -44,6 +45,12 @@ class AppHealthAlert extends Model
     public function studioApp(): BelongsTo
     {
         return $this->belongsTo(StudioApp::class);
+    }
+
+    /** @return HasMany<AppHealthAlertNotification, $this> */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(AppHealthAlertNotification::class);
     }
 
     /** @return BelongsTo<User, $this> */

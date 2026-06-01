@@ -2,14 +2,17 @@
 
 namespace App\Filament\Resources\StudioApps\Pages;
 
+use App\Filament\Resources\AppHealthAlertNotifications\AppHealthAlertNotificationResource;
 use App\Filament\Resources\AppHealthAlerts\AppHealthAlertResource;
 use App\Filament\Resources\StudioApps\StudioAppResource;
 use App\Models\ApiRequestLog;
 use App\Models\AppHealthAlert;
+use App\Models\AppHealthAlertNotification;
 use App\Models\DeviceCheckIn;
 use App\Models\DynamicEntity;
 use App\Models\StudioApp;
 use App\Models\User;
+use App\Services\Health\AppHealthNotificationSettings;
 use App\Services\Health\AppHealthThresholds;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
@@ -2172,6 +2175,29 @@ class AppWorkspace extends Page
     public function getAlertsEnabled(): bool
     {
         return AppHealthThresholds::for($this->getApp())->alertsEnabled();
+    }
+
+    // ─── Alert notification panel ─────────────────────────────────────────────
+
+    /** @return array<string, mixed> */
+    public function getNotificationSettings(): array
+    {
+        return AppHealthNotificationSettings::for($this->getApp())->toSafeArray();
+    }
+
+    /** @return Collection<int, AppHealthAlertNotification> */
+    public function getRecentAlertNotifications(): Collection
+    {
+        return $this->getApp()->appHealthAlertNotifications()
+            ->with('appHealthAlert')
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get();
+    }
+
+    public function getAlertNotificationsResourceUrl(): string
+    {
+        return AppHealthAlertNotificationResource::getUrl('index');
     }
 
     // ─── Visitor Management alert guidance ───────────────────────────────────

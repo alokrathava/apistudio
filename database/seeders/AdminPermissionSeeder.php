@@ -34,6 +34,7 @@ class AdminPermissionSeeder extends Seeder
         'client_domain',
         'client_smtp_config',
         'app_health_alert',
+        'app_health_alert_notification',
     ];
 
     /** @var list<string> */
@@ -55,6 +56,7 @@ class AdminPermissionSeeder extends Seeder
     private array $readOnlyResources = [
         'api_request_log',
         'device_check_in',
+        'app_health_alert_notification',
     ];
 
     /** Resources where create is disallowed but update is permitted. */

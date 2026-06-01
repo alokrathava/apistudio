@@ -1297,6 +1297,142 @@
     </x-filament::section>
 
     {{-- ═══════════════════════════════════════════════════════════════════════
+         ALERT NOTIFICATIONS
+    ═══════════════════════════════════════════════════════════════════════ --}}
+    @php
+        $notifSettings        = $this->getNotificationSettings();
+        $recentNotifications  = $this->getRecentAlertNotifications();
+        $notifResourceUrl     = $this->getAlertNotificationsResourceUrl();
+    @endphp
+    <x-filament::section
+        heading="Alert Notifications"
+        description="Email notification configuration and recent delivery history for health alerts."
+        collapsible
+        collapsed
+    >
+        {{-- Configuration summary --}}
+        <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Notification Configuration</p>
+
+            @if(! $notifSettings['notifications_enabled'])
+                <div class="flex items-start gap-2 rounded-md border border-warning-200 bg-warning-50 p-3 text-sm text-warning-800 dark:border-warning-700 dark:bg-warning-950 dark:text-warning-300">
+                    <x-heroicon-o-bell-slash class="mt-0.5 h-4 w-4 flex-shrink-0" />
+                    <span>
+                        Alert notifications are <strong>disabled</strong> for this app.
+                        Set the <code>health_notifications_enabled</code> App Setting to <code>true</code> to enable email notifications when health alerts are triggered.
+                    </span>
+                </div>
+            @else
+                <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-gray-500 dark:text-gray-400">Notifications</span>
+                        <x-filament::badge color="success" size="sm">Enabled</x-filament::badge>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-gray-500 dark:text-gray-400">Warning Alerts</span>
+                        <x-filament::badge :color="$notifSettings['notify_warning'] ? 'warning' : 'gray'" size="sm">
+                            {{ $notifSettings['notify_warning'] ? 'On' : 'Off' }}
+                        </x-filament::badge>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-gray-500 dark:text-gray-400">Critical Alerts</span>
+                        <x-filament::badge :color="$notifSettings['notify_critical'] ? 'danger' : 'gray'" size="sm">
+                            {{ $notifSettings['notify_critical'] ? 'On' : 'Off' }}
+                        </x-filament::badge>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-gray-500 dark:text-gray-400">Cooldown</span>
+                        <span class="font-mono font-semibold text-gray-700 dark:text-gray-300">{{ $notifSettings['cooldown_minutes'] }}min</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-gray-500 dark:text-gray-400">Webhook</span>
+                        <x-filament::badge :color="$notifSettings['webhook_notifications_enabled'] ? 'info' : 'gray'" size="sm">
+                            {{ $notifSettings['webhook_notifications_enabled'] ? 'Enabled' : 'Disabled' }}
+                        </x-filament::badge>
+                    </div>
+                </div>
+
+                {{-- Recipients --}}
+                <div class="mt-3">
+                    <p class="mb-1 text-xs text-gray-500 dark:text-gray-400">Recipients</p>
+                    @if(empty($notifSettings['notification_emails']))
+                        <div class="rounded-md border border-warning-200 bg-warning-50 p-2 text-xs text-warning-700 dark:border-warning-700 dark:bg-warning-950 dark:text-warning-300">
+                            No recipients configured. Add <code>health_notification_emails</code> in App Settings with comma-separated email addresses to receive notifications.
+                        </div>
+                    @else
+                        <div class="flex flex-wrap gap-1">
+                            @foreach($notifSettings['notification_emails'] as $email)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-info-100 px-2 py-0.5 text-xs text-info-700 dark:bg-info-900 dark:text-info-300">
+                                    <x-heroicon-o-envelope class="h-3 w-3" />
+                                    {{ $email }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            <p class="mt-3 text-xs text-gray-400 dark:text-gray-500">
+                Configure notifications via App Settings keys:
+                <code>health_notifications_enabled</code>,
+                <code>health_notification_emails</code>,
+                <code>health_notify_warning</code>,
+                <code>health_notification_cooldown_minutes</code>.
+            </p>
+        </div>
+
+        {{-- Recent notification history --}}
+        <div>
+            <div class="mb-2 flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Recent Notifications</p>
+                <a href="{{ $notifResourceUrl }}" class="text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400">
+                    View all →
+                </a>
+            </div>
+
+            @if($recentNotifications->isEmpty())
+                <p class="text-sm text-gray-400 dark:text-gray-500">No notifications sent yet for this app.</p>
+            @else
+                <div class="flex flex-col divide-y divide-gray-100 dark:divide-gray-800">
+                    @foreach($recentNotifications as $notif)
+                        @php
+                            $statusColor = match($notif->status) {
+                                'sent'    => 'text-success-600 dark:text-success-400',
+                                'failed'  => 'text-danger-600 dark:text-danger-400',
+                                'skipped' => 'text-gray-400',
+                                default   => 'text-info-600 dark:text-info-400',
+                            };
+                            $statusIcon = match($notif->status) {
+                                'sent'    => 'heroicon-o-check-circle',
+                                'failed'  => 'heroicon-o-x-circle',
+                                'skipped' => 'heroicon-o-minus-circle',
+                                default   => 'heroicon-o-clock',
+                            };
+                        @endphp
+                        <div class="flex items-center gap-3 py-2 text-sm">
+                            <x-dynamic-component :component="$statusIcon" class="h-4 w-4 flex-shrink-0 {{ $statusColor }}" />
+                            <span class="w-12 text-xs font-semibold uppercase {{ $statusColor }}">{{ $notif->status }}</span>
+                            <span class="flex-1 truncate text-xs text-gray-700 dark:text-gray-300">
+                                {{ $notif->recipient ?? '—' }}
+                            </span>
+                            <span class="text-xs text-gray-400">{{ $notif->appHealthAlert?->title ? \Illuminate\Support\Str::limit($notif->appHealthAlert->title, 30) : '—' }}</span>
+                            <span class="text-xs text-gray-400">{{ $notif->created_at->diffForHumans() }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        {{-- Webhook status note --}}
+        <div class="mt-4 rounded-md border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+            <div class="flex items-center gap-2">
+                <x-heroicon-o-link class="h-4 w-4 flex-shrink-0" />
+                <span>Webhook notifications are planned but not yet active. Configure <code>health_webhook_url</code> in App Settings for future use.</span>
+            </div>
+        </div>
+    </x-filament::section>
+
+    {{-- ═══════════════════════════════════════════════════════════════════════
          RECENT ACTIVITY
     ═══════════════════════════════════════════════════════════════════════ --}}
     <x-filament::section

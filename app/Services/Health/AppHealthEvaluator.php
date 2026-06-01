@@ -91,7 +91,7 @@ class AppHealthEvaluator
             }
 
             if (! $dryRun) {
-                AppHealthAlert::create([
+                $alert = AppHealthAlert::create([
                     'studio_app_id' => $this->app->id,
                     'level' => $candidate['level'],
                     'status' => 'open',
@@ -101,6 +101,8 @@ class AppHealthEvaluator
                     'metrics' => $candidate['metrics'],
                     'triggered_at' => now(),
                 ]);
+
+                (new AppHealthAlertNotifier)->notify($alert);
             }
 
             $created++;

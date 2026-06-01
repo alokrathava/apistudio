@@ -143,6 +143,12 @@ class StudioApp extends Model
         return $this->hasMany(AppHealthAlert::class);
     }
 
+    /** @return HasMany<AppHealthAlertNotification, $this> */
+    public function appHealthAlertNotifications(): HasMany
+    {
+        return $this->hasMany(AppHealthAlertNotification::class);
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
